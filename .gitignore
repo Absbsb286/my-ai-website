@@ -42,3 +42,11 @@ next-env.d.ts
 auto-push.js
 .tmp-*
 *.tmp
+# Bootstrapper local log
+tools/bootstrap/bootstrap.log
+tools/bootstrap/bootstrap.progress.log
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class

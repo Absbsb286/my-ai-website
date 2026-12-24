@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Library pihak ketiga yang disimpan apa adanya:
+    "public/vendor/**",
   ]),
 ]);
 

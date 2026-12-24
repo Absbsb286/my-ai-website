@@ -4,7 +4,7 @@
 <script type="importmap">
 {
   "imports": {
-    "mqtt": "https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.14.1/mqtt.esm.js"
+    "mqtt": "/vendor/mqtt/mqtt.esm.js"
   }
 }
 </script>
@@ -110,6 +110,15 @@ const COINS_NEEDED=17, POWER_DURATION=17, POWER_JUMP=1.5;
 const START_Y=H-170, POWER_TEXT_DUR=2.5;
 const DOUBLE_JUMP_V=-680;
 const RACE_TIME = 90;
+// Simulasi berjalan dengan langkah tetap agar tinggi lompatan sama di 60/120/144 Hz.
+const SIM_STEP = 1/120;
+
+// Jelly merah yang naik dari bawah. Memaksa semua pemain terus memanjat.
+const JELLY_START_Y = H + 120, JELLY_DELAY = 8; // detik sebelum mulai naik
+const JELLY_V0 = 45, JELLY_ACC = 1.5, JELLY_VMAX = 200; // px/dtk, px/dtk^2
+const JELLY_SOLO_GAP = 900; // solo: jarak maksimum di bawah layar
+
+const DAILY_TARGET = 1500, DAILY_REWARD = 75;
 
 // REK 2 (Impeccable): tombol gerak lebih besar HANYA di mobile.
 const BTN_R  = isTouch ? 56 : 42;
@@ -120,6 +129,8 @@ const PAUSE_BTN = { x: W/2 - 22, y: 10, w: 44, h: 44 };
 
 const BONUS_LAST_STANDING = 100;
 const BONUS_WINNER = 50;
+// Batas skor wajar: pegas ~135/dtk ditambah koin. Cadangan untuk paket yang menumpuk.
+const SCORE_RATE = 200, SCORE_BURST = 300;
 
 /* ---------- Settings ---------- */
 let settings = { music:true, sfx:true, haptic:true, trail:true };
@@ -291,7 +302,7 @@ async function loadNetworkConfig() {
     console.error('Failed to load network config:', e);
     // Fallback ke config minimal (tanpa TURN) agar game solo tetap jalan
     EMQX_ROOM_CONFIG = {
-      appId: 'blobby-jelly-v1',
+      appId: 'blobby-jelly-v2',
       relayUrls: ['wss://broker.emqx.io:8084/mqtt'],
       rtcConfig: {
         iceServers: [
@@ -306,16 +317,13 @@ async function loadNetworkConfig() {
 
 async function loadTrystero(){
   if (net.module) return net.module;
+  // Trystero 0.21.3 + mqtt 5.14.1 disimpan di public/vendor supaya
+  // multiplayer tidak bergantung pada CDN pihak ketiga.
   try {
-    net.module = await import('https://unpkg.com/trystero@0.21.3/mqtt');
+    net.module = await import('/vendor/trystero/mqtt.js');
     return net.module;
-  } catch(e1){
-    try {
-      net.module = await import('https://unpkg.com/trystero@0.21.3');
-      return net.module;
-    } catch(e2){
-      throw new Error('Gagal load Trystero: ' + e1.message);
-    }
+  } catch(e){
+    throw new Error('Gagal load Trystero: ' + e.message);
   }
 }
 
@@ -590,15 +598,23 @@ function promoteAfterHostLeave(){
 
   if (newHostId === net.myId){
     net.isHost = true;
-    net.status = '👑 Host keluar — kamu jadi host baru';
+    Object.keys(net.players).forEach(pid => { net.players[pid]._audit = null; });
+    net.status = '👑 Host keluar - kamu jadi host baru';
     try {
       net.actions.sendHello({id: net.myId, name: myName, nameColor: myNameColor, skin: selectedSkin, isHost: true});
     } catch(e){}
     if (state === 'waiting') setTimeout(() => broadcastRoster(), 100);
+    // Otoritas host berpindah saat race berjalan: host baru harus segera
+    // memeriksa kondisi akhir (mis. semua pemain lain sudah mati/jatuh).
+    if (state === 'race' && raceState.phase === 'playing'){
+      if (net._startInterval){ try { clearInterval(net._startInterval); } catch(e){} net._startInterval = null; }
+      raceState.aliveCheckTimer = 0;
+      setTimeout(() => { try { checkHostEndCondition(); } catch(e){} }, 0);
+    }
   } else {
     net.isHost = false;
     const p = net.players[newHostId];
-    net.status = 'Host keluar — host baru: ' + (p ? p.name : 'pemain lain');
+    net.status = 'Host keluar - host baru: ' + (p ? p.name : 'pemain lain');
   }
 
   setTimeout(() => {
@@ -792,22 +808,22 @@ const [sendChat, getChat]         = room.makeAction('chat');
       if (data.skin && data.skin !== '') {
         p.skin = data.skin;
       }
-      // Anti-cheat MINIMAL (roadmap #3): host memvalidasi delta skor dari tamu.
-      // Delta ekstrem dalam satu paket state hampir mustahil secara fisik
-      // (lompat + koin) dan biasanya indikasi manipulasi. Jangan sampai
-      // ini menolak peningkatan legal karena dt tertunda: batas dibuat longgar.
-      if (net.isHost && !p.isMe){
-        if (typeof p._auditScore !== 'number') p._auditScore = p.score;
-        const reportedScore = Number.isFinite(data.score) ? Math.floor(data.score) : 0;
-        const scoreDelta = reportedScore - p._auditScore;
-        const maxDeltaPerPacket = 60; // generous: lompat + beberapa koin per ~33ms
-        if (scoreDelta > maxDeltaPerPacket){
-          // Terapkan skor lama, biar tamu tidak langsung unggul palsu.
-          p.score = p._auditScore;
-          p.scoreDeltaRejected = (p.scoreDeltaRejected || 0) + 1;
-        } else {
-          p._auditScore = p.score;
-        }
+      // Anti-cheat minimal: host membatasi kenaikan skor PER DETIK, bukan per
+      // paket. Skor di atas jatah dipotong lalu mengejar lagi, jadi pemain
+      // yang sah tidak pernah macet permanen setelah lag/pergantian host.
+      if (net.isHost){
+        const nowS = performance.now() / 1000;
+        // Catatan dibuat saat pertama dibutuhkan (mis. host baru di tengah race):
+        // jatahnya sebanding dengan lama race yang sudah berjalan.
+        if (!p._audit) p._audit = { score: 0, budget: SCORE_BURST + SCORE_RATE * raceClock(), at: nowS };
+        const au = p._audit;
+        if (au.budget < SCORE_BURST) au.budget = Math.min(SCORE_BURST, au.budget + (nowS - au.at) * SCORE_RATE);
+        au.at = nowS;
+        const reported = Number.isFinite(data.score) ? Math.max(0, Math.floor(data.score)) : au.score;
+        const accepted = Math.floor(Math.min(reported, au.score + au.budget));
+        au.budget -= Math.max(0, accepted - au.score);
+        au.score = accepted;
+        p.score = accepted;
         // Clamp coinCount/powerTimer ke rentang wajar.
         p.coinCount = clamp(p.coinCount || 0, 0, COINS_NEEDED);
         if (!Number.isFinite(p.powerTimer) || p.powerTimer < 0) p.powerTimer = 0;
@@ -861,6 +877,7 @@ const [sendChat, getChat]         = room.makeAction('chat');
     // Timer berbasis wall-clock: tetap akurat walau tab di-background
     // (rAF di-throttle dan dt di-cap 0.05s).
     raceState.raceEndAt = raceState.startAt + remaining * 1000;
+    if (remaining < RACE_TIME - JELLY_DELAY - 3) showToast('Race sudah berjalan, kamu menonton dulu');
     try { net.actions.sendStartAck({id: net.myId}); } catch(e){}
   });
 
@@ -1000,6 +1017,7 @@ function roundRect(x,y,w,h,r){ r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2);
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function pointInRect(px,py,r){ return px>=r.x && px<=r.x+r.w && py>=r.y && py<=r.y+r.h; }
 
+let simAcc = 0, simPrev = null; // akumulator langkah tetap + posisi sebelumnya
 let state = 'menu';
 let paused = false;
 let returnState = 'menu';
@@ -1019,6 +1037,7 @@ let player, platforms, coins, particles;
 let camY, topY, coinCount, coinsTotal, powerTimer, score, maxReach;
 let flash = 0, shake = 0, powerTextTimer = 0;
 let airJumpsLeft = 0;
+let risingJellyY = JELLY_START_Y;
 let landingGaze = { x: 0, y: 0.7 }; // arah mata ke platform pendaratan
 
 const raceState = {
@@ -1032,28 +1051,67 @@ const raceState = {
   lastEarnedCoins: 0,
   myBonus: 0,
   aliveCheckTimer: 0,
+  simTime: 0,
   spectating: false,
   spectateTarget: null,
   spectateSwitchAt: 0,
   fallGrace: 0
 };
 
+/* Jam race (detik). Multiplayer memakai sisa waktu race sebagai acuan, jadi
+   semua client (termasuk yang telat masuk) berada di detik yang sama.
+   Solo memakai waktu simulasi, jadi ikut berhenti saat pause. */
+function raceClock(){
+  if (net.mode === 'solo' || !raceState.raceEndAt) return raceState.simTime;
+  return Math.max(0, RACE_TIME - (raceState.raceEndAt - performance.now()) / 1000);
+}
+function updateMovingPlatforms(){
+  const t = raceClock();
+  for (const p of platforms){
+    if (p.type !== 'moving') continue;
+    // posisi awal + kecepatan (bertanda) x waktu, dipantulkan di kedua batas.
+    const range = Math.max(1, p.moveMaxX - p.moveMinX);
+    let r = (p.initialX + p.vx * t - p.moveMinX) % (2 * range);
+    if (r < 0) r += 2 * range;
+    if (r > range) r = 2 * range - r;
+    p.x = p.moveMinX + r;
+  }
+}
+function jellySpeed(t){
+  return t < JELLY_DELAY ? 0 : Math.min(JELLY_VMAX, JELLY_V0 + JELLY_ACC * (t - JELLY_DELAY));
+}
+function updateRisingJelly(dt){
+  const t = raceClock();
+  if (net.mode === 'solo'){
+    // Solo tanpa batas waktu: jangan biarkan jelly tertinggal terlalu jauh.
+    risingJellyY = Math.min(risingJellyY - jellySpeed(t) * dt, camY + H + JELLY_SOLO_GAP);
+    return;
+  }
+  // Multiplayer: rumus tertutup dari jam race, sama persis di semua client.
+  const e = Math.max(0, t - JELLY_DELAY);
+  const ramp = Math.min(e, (JELLY_VMAX - JELLY_V0) / JELLY_ACC);
+  risingJellyY = JELLY_START_Y - (JELLY_V0*ramp + 0.5*JELLY_ACC*ramp*ramp + JELLY_VMAX*(e - ramp));
+}
+
 function spawnPlatform(y){
   const diff = clamp(-y/7000, 0, 1);
-  const w = 84 - diff*24;
+  const deep = clamp((-y-7000)/25000, 0, 1); // kesulitan lanjutan setelah skor ~700
+  const w = 84 - diff*24 - deep*12;
   const x = rngRange(10, W-w-10);
   let type = 'normal';
   const r = rng();
-  if (r < 0.12 + diff*0.16) type = 'moving';
-  else if (r < 0.19 + diff*0.16) type = 'spring';
+  const pMoving = 0.12 + diff*0.16 + deep*0.12;
+  const pFragile = deep > 0 ? 0.08 + deep*0.22 : 0;
+  if (r < pMoving) type = 'moving';
+  else if (r < pMoving + 0.07) type = 'spring';
+  else if (r < pMoving + 0.07 + pFragile) type = 'fragile'; // hancur setelah sekali pijak
   const p = { x, y, w, h: 14, type,
     initialX: x,
-    vx: type === 'moving' ? (rng() < 0.5 ? -1 : 1) * rngRange(55, 115) : 0,
-    // Saat spawn tersimpan: letak batas + waktu wall-clock. Gerak platform dihitung
-    // dari elapsed time (bukan += vx*dt) agar 2 client tidak drift akibat dt berbeda.
+    vx: type === 'moving' ? (rng() < 0.5 ? -1 : 1) * rngRange(55, 115) * (1 + deep*0.5) : 0,
+    // Gerak dihitung dari raceClock(), bukan waktu spawn lokal, supaya
+    // posisinya sama di semua client.
     moveMinX: 6,
-    moveMaxX: W - 6 - w,
-    spawnTime: (typeof performance !== 'undefined' ? performance.now() : Date.now()) };
+    moveMaxX: W - 6 - w };
   platforms.push(p);
   if (rng() < 0.42){
     coins.push({
@@ -1076,6 +1134,7 @@ function resetGame(seed){
   keys.left = keys.right = false;
   drag.active = false; btnPointerId = null;
   airJumpsLeft = 1;
+  raceState.simTime = 0; risingJellyY = JELLY_START_Y; simAcc = 0; simPrev = null;
   landingGaze = { x: 0, y: 0.7 };
   paused = false;
 
@@ -1221,6 +1280,9 @@ function updateGame(dt){
 
   if (state !== 'race') return;
   if (raceState.phase !== 'playing') return;
+  raceState.simTime += dt;
+  updateMovingPlatforms(); // juga untuk spectator
+  updateRisingJelly(dt);
   if (raceState.localDead){
     // Spectator tidak menggerakkan karakter sendiri, tetapi dunia (platform/coin)
     // tetap di-stream mengikuti kamera yang mengikuti target. Tanpa ini,
@@ -1231,8 +1293,6 @@ function updateGame(dt){
         topY -= rngRange(80, 128 + diff*22);
         spawnPlatform(topY);
       }
-      platforms = platforms.filter(p => p.y < camY+H+180);
-      coins     = coins.filter(c => !c.taken && c.y < camY+H+180);
     }
     return;
   }
@@ -1269,6 +1329,7 @@ function updateGame(dt){
     const curB  = player.y + player.h/2;
     let hit = null;
     for (const p of platforms){
+      if (p.broken || p.y > camY+H+180) continue; // jauh di bawah layar tidak bisa dipijak
       if (curB >= p.y && prevB <= p.y+4){
         if (player.x + hw*0.72 > p.x && player.x - hw*0.72 < p.x + p.w){
           if (!hit || p.y < hit.y) hit = p;
@@ -1284,27 +1345,11 @@ function updateGame(dt){
       player.y  = hit.y - player.h/2;
       player.sq = 0.72;
       airJumpsLeft = 1;
-      const col = hit.type === 'spring' ? '#7dffb0' : hit.type === 'moving' ? '#8fd0ff' : '#ffd98a';
+      if (hit.type === 'fragile'){ hit.broken = true; burst(hit.x + hit.w/2, hit.y, '#c9b6ff', 14, 240); }
+      const col = hit.type === 'fragile' ? '#c9b6ff' : hit.type === 'spring' ? '#7dffb0' : hit.type === 'moving' ? '#8fd0ff' : '#ffd98a';
       burst(player.x, hit.y, col, 7, 180);
       if (window.BlobbyCharacterFX) BlobbyCharacterFX.burst(player.x, hit.y, selectedSkin, hit.type === 'spring' ? 12 : 6);
     }
-  }
-
-  for (const p of platforms){
-    if (p.type !== 'moving') continue;
-    if (!p.spawnTime) p.spawnTime = performance.now();
-    if (typeof p.moveMinX === 'undefined') { p.moveMinX = 6; p.moveMaxX = W - 6 - p.w; }
-    if (typeof p.initialX === 'undefined') p.initialX = p.x;
-    const min = p.moveMinX, max = p.moveMaxX;
-    const range = Math.max(1, max - min);
-    const now = performance.now();
-    const elapsed = (now - p.spawnTime) / 1000;
-    // posisi awal + kecepatan (bertanda) × waktu, lalu pantulan antar batas (billiard).
-    let y = (typeof p.initialX === 'number' ? p.initialX : p.x) + (p.vx || 0) * elapsed;
-    let r = (y - min) % (2 * range);
-    if (r < 0) r += 2 * range;
-    if (r > range) r = 2 * range - r;
-    p.x = min + r;
   }
 
   updateLandingGaze(dt);
@@ -1344,12 +1389,20 @@ function updateGame(dt){
     topY -= rngRange(80, 128 + diff*22);
     spawnPlatform(topY);
   }
-  platforms = platforms.filter(p => p.y < camY+H+180);
-  coins     = coins.filter(c => !c.taken && c.y < camY+H+180);
+  // Multiplayer: simpan semua platform (maks. ~90 detik race) supaya spectator
+  // tetap melihat pijakan saat menonton pemain yang posisinya lebih rendah.
+  const cullY = net.mode === 'solo' ? camY+H+180 : Infinity;
+  platforms = platforms.filter(p => !p.broken && p.y < cullY);
+  coins     = coins.filter(c => !c.taken && c.y < cullY);
 
   if (player.y < maxReach) maxReach = player.y;
   score = Math.max(0, Math.floor((START_Y - maxReach)/10)) + coinsTotal*5;
 
+  if (player.y > risingJellyY){
+    burst(player.x, risingJellyY, '#FF6B6B', 26, 340);
+    onPlayerDied();
+    return;
+  }
   if (player.y - camY > H + 70){
     raceState.fallGrace = (raceState.fallGrace || 0) + dt;
     if (raceState.fallGrace >= 0.3) onPlayerDied();
@@ -1388,20 +1441,32 @@ function onPlayerDied(){
 
 /* ---------- Spectator ---------- */
 function aliveSpectateTargets(){
-  return Object.keys(net.players).filter(pid => pid && pid !== net.myId && net.players[pid] && net.players[pid].alive);
+  // Urutan deterministik agar semua klien melihat rotasi target yang konsisten.
+  return Object.keys(net.players)
+    .filter(pid => pid && pid !== net.myId && net.players[pid] && net.players[pid].alive)
+    .sort();
 }
-function startSpectating(){
-  raceState.spectating = false;
-  raceState.spectateTarget = null;
+function syncSpectateTarget(){
   const targets = aliveSpectateTargets();
-  if (targets.length){
-    raceState.spectating = true;
+  if (!targets.length){
+    raceState.spectateTarget = null;
+    raceState.spectating = !!raceState.localDead;
+    return targets;
+  }
+  if (!targets.includes(raceState.spectateTarget)){
     raceState.spectateTarget = targets[0];
   }
+  raceState.spectating = !!raceState.localDead;
+  return targets;
+}
+function startSpectating(){
+  raceState.spectating = !!raceState.localDead;
+  raceState.spectateTarget = null;
+  syncSpectateTarget();
 }
 function cycleSpectate(dir){
-  const targets = aliveSpectateTargets();
-  if (!targets.length){ raceState.spectateTarget = null; raceState.spectating=false; return; }
+  const targets = syncSpectateTarget();
+  if (!targets.length) return;
   let idx = targets.indexOf(raceState.spectateTarget);
   if (idx < 0) idx = 0;
   idx = (idx + dir + targets.length) % targets.length;
@@ -1439,6 +1504,12 @@ function openChatInput(){
   try { chatInputEl.focus(); } catch(e){}
 }
 
+// Tanggal menurut jam perangkat (bukan UTC, yang di WIB baru berganti jam 07.00).
+function localDay(offset){
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
 function dailyChallengeState(){
   let streak = 0, last = '', claimed = false;
   try{
@@ -1446,36 +1517,41 @@ function dailyChallengeState(){
     last = localStorage.getItem('blobby_daily_last') || '';
     claimed = localStorage.getItem('blobby_daily_reward_claimed') === '1';
   }catch(e){}
-  const today = new Date().toISOString().slice(0,10);
+  const today = localDay(0);
+  // Streak yang sudah terputus tidak ditampilkan seolah masih berjalan.
+  if (last !== today && last !== localDay(-1)) streak = 0;
   return { streak: streak, last: last, claimed: claimed, today: today, qualifiedToday: last === today };
 }
 
 function updateDailyChallenge(finalScore){
   try{
-    if ((finalScore || 0) < 10000) return;
-    const today = new Date().toISOString().slice(0,10);
+    if ((finalScore || 0) < DAILY_TARGET) return;
+    const today = localDay(0);
     const last = localStorage.getItem('blobby_daily_last') || '';
     if (last === today) return;
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+    const yesterday = localDay(-1);
     let streak = parseInt(localStorage.getItem('blobby_daily_streak') || '0', 10) || 0;
     streak = (last === yesterday) ? (streak + 1) : 1;
     localStorage.setItem('blobby_daily_last', today);
     localStorage.setItem('blobby_daily_streak', String(streak));
+    totalCoins += DAILY_REWARD;
+    saveSkins();
     if (streak >= 10 && !localStorage.getItem('blobby_daily_reward_claimed')){
       localStorage.setItem('blobby_daily_reward_claimed', '1');
       totalCoins += 1500;
       saveSkins();
-      if (typeof showToast === 'function') showToast('🏆 Daily Challenge 10 hari berturut! +1500 koin');
+      if (typeof showToast === 'function') showToast('🏆 Daily Challenge 10 hari berturut! +' + (1500 + DAILY_REWARD) + ' koin');
     } else if (typeof showToast === 'function') {
-      showToast('Daily Challenge: ' + streak + '/10 hari');
+      showToast('Daily Challenge: ' + streak + '/10 hari · +' + DAILY_REWARD + ' koin');
     }
   }catch(e){}
 }
 
 function checkHostEndCondition(){
+  if (!net.isHost || state !== 'race' || raceState.phase !== 'playing') return;
   let aliveCount = 0;
   Object.keys(net.players).forEach(pid => {
-    if (net.players[pid].alive) aliveCount++;
+    if (net.players[pid] && net.players[pid].alive) aliveCount++;
   });
   if (aliveCount <= 1){
     endRaceHost();
@@ -1483,6 +1559,7 @@ function checkHostEndCondition(){
 }
 
 function endRaceHost(){
+  if (!net.isHost) return;
   if (raceState.phase === 'ended') return;
   raceState.phase = 'ended';
   stopMusic();
@@ -2262,6 +2339,7 @@ function drawPlatforms(){
     let c1,c2,edge;
     if (p.type==='base')        { c1='#d9a066'; c2='#7a4a1e'; edge='#3d2410'; }
     else if (p.type==='spring') { c1='#7DF5A5'; c2='#0d7a3d'; edge='#064d26'; }
+    else if (p.type==='fragile'){ c1='#d9ccff'; c2='#6d4fc4'; edge='#35216e'; }
     else if (p.type==='moving') { c1='#5aa8ff'; c2='#1e4fd8'; edge='#102a75'; }
     else                        { c1='#FFE27A'; c2='#c47a10'; edge='#6e4206'; }
     ctx.fillStyle = 'rgba(4,5,16,0.28)';
@@ -2284,6 +2362,16 @@ function drawPlatforms(){
         ctx.stroke();
       }
     }
+    if (p.type === 'fragile'){
+      // Retakan: penanda platform hancur setelah sekali pijak.
+      ctx.strokeStyle = edge; ctx.lineWidth = 1.6;
+      for (const f of [0.28, 0.52, 0.76]){
+        const cx = p.x + p.w*f;
+        ctx.beginPath();
+        ctx.moveTo(cx-3,y+1); ctx.lineTo(cx+2,y+5); ctx.lineTo(cx-2,y+9); ctx.lineTo(cx+3,y+13);
+        ctx.stroke();
+      }
+    }
     if (p.type === 'moving'){
       ctx.fillStyle = 'rgba(255,255,255,0.7)';
       const cx = p.x+p.w/2;
@@ -2292,6 +2380,34 @@ function drawPlatforms(){
       ctx.closePath(); ctx.fill();
     }
   }
+}
+
+function drawRisingJelly(){
+  const y = risingJellyY - camY;
+  ctx.save();
+  if (y < H + 20){
+    const t = performance.now() * 0.003;
+    const top = Math.max(-20, y);
+    ctx.beginPath();
+    ctx.moveTo(-20, H+20);
+    for (let x=-20; x<=W+20; x+=10) ctx.lineTo(x, top + Math.sin(x*0.035 + t)*6 + Math.sin(x*0.08 - t*1.4)*3);
+    ctx.lineTo(W+20, H+20);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(0, top, 0, H+20);
+    g.addColorStop(0, 'rgba(255,107,107,0.88)');
+    g.addColorStop(1, 'rgba(138,0,32,0.95)');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,214,214,0.9)'; ctx.lineWidth = 3; ctx.stroke();
+  } else if (y < H + 500 && raceState.phase === 'playing' && !raceState.localDead){
+    // Peringatan saat jelly mendekat tapi belum terlihat.
+    ctx.font = 'bold 13px Fredoka, system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(7,9,24,0.72)';
+    roundRect(W/2-58, H-34, 116, 24, 12); ctx.fill();
+    ctx.fillStyle = '#FF8F8F';
+    ctx.fillText('▲ Jelly ' + Math.ceil((y-H)/10) + ' m', W/2, H-22);
+  }
+  ctx.restore();
 }
 
 /* ============================================================
@@ -3085,8 +3201,8 @@ function drawDailyPanel(){
   ctx.fillText('🔥 DAILY CHALLENGE', W/2, 112);
   ctx.font = 'bold 13px Fredoka, system-ui, -apple-system, sans-serif';
   ctx.fillStyle = 'rgba(255,247,224,0.76)';
-  ctx.fillText('Naik skor ≥ 10.000 dalam sehari.', W/2, 146);
-  ctx.fillText('Lakukan 10 hari berturut-turut untuk reward.', W/2, 168);
+  ctx.fillText('Capai skor ' + DAILY_TARGET.toLocaleString('id-ID') + ' dalam satu run: +' + DAILY_REWARD + ' koin.', W/2, 146);
+  ctx.fillText('Lakukan 10 hari berturut-turut untuk bonus.', W/2, 168);
 
   ctx.font = 'bold 12px Fredoka, system-ui, -apple-system, sans-serif';
   ctx.fillStyle = 'rgba(255,247,224,0.55)';
@@ -3133,7 +3249,7 @@ function drawMenuScene(dt, backgroundOnly){
   menuT += dt;
   // Latar menu = Bumi + aurora (tengah zona EARTH 4500-6800 agar alpha penuh)
   camY = -5650;
-  drawBackground();
+  drawBackground(dt);
   if (!backgroundOnly){
     ctx.save();
     ctx.textAlign='center';
@@ -3315,7 +3431,7 @@ function drawTutorialOverlay(){
 
   ctx.font='11px Fredoka, system-ui, sans-serif';
   ctx.fillStyle='rgba(168,255,205,0.82)';
-  ctx.fillText('Tips: hindari jatuh terlalu jauh dari kamera.', W/2, 462);
+  ctx.fillText('Awas: jelly merah terus naik dari bawah. Jangan diam!', W/2, 462);
   ctx.restore();
 
   drawBigBtn(TUT_START, tutorialPendingSolo ? '▶ Siap, Main!' : 'Mengerti', true, 18);
@@ -3540,8 +3656,8 @@ function drawWaitingCharacterChip(){
   ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.font="bold 12px Fredoka, system-ui, -apple-system, sans-serif";
   ctx.fillStyle="rgba(255,255,255,0.55)";
-  const _ds = (localStorage.getItem("blobby_daily_streak")||"0");
-  ctx.fillText("Tekan T untuk chat   •   Daily Challenge: " + _ds + "/10 hari (skor >= 10000/hari)", W/2, H-24);
+  const _ds = dailyChallengeState().streak;
+  ctx.fillText("Tekan T untuk chat   •   Daily Challenge: " + _ds + "/10 hari (skor " + DAILY_TARGET + "+)", W/2, H-24);
   ctx.restore();
   ctx.restore();
 }
@@ -4190,7 +4306,7 @@ function render(dt){
     if (window.BlobbyCharacterFX && settings.trail && !(paused && net.mode === 'solo')){
       BlobbyCharacterFX.update(dt, characterFXEntries());
     }
-    drawBackground();
+    drawBackground(dt);
     drawPlatforms();
     if (window.BlobbyCharacterFX && settings.trail) BlobbyCharacterFX.draw(ctx, camY);
     drawCoins();
@@ -4210,9 +4326,10 @@ function render(dt){
         }
       }
     }
+    drawRisingJelly();
     drawRaceHUD();
     if (raceState.phase === 'playing' && !raceState.localDead && !(paused && net.mode === 'solo')) drawGameButtons();
-if (raceState.phase === 'playing' && raceState.localDead && raceState.spectating && net.mode !== 'solo') drawSpectateButtons();
+if (raceState.phase === 'playing' && raceState.localDead && net.mode !== 'solo' && aliveSpectateTargets().length > 1) drawSpectateButtons();
     drawPowerText();
     if (paused && net.mode === 'solo') drawPauseOverlay();
 
@@ -4223,10 +4340,16 @@ if (raceState.phase === 'playing' && raceState.localDead && raceState.spectating
       ctx.fillRect(0,0,W,H);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      if (raceState.localDead && raceState.spectating && raceState.spectateTarget && net.players[raceState.spectateTarget]){
+      const _specTargets = aliveSpectateTargets();
+      const _specTarget = raceState.spectateTarget ? net.players[raceState.spectateTarget] : null;
+      if (raceState.spectating && _specTarget && _specTargets.length){
+        const _specIdx = Math.max(0, _specTargets.indexOf(raceState.spectateTarget)) + 1;
         ctx.font = 'bold 20px Fredoka, system-ui, -apple-system, sans-serif';
         ctx.fillStyle = '#67e8f9';
-        ctx.fillText('👁  SPECTATING: ' + clipName(net.players[raceState.spectateTarget].name || 'Pemain', 14), W/2, BTN_Y - 52);
+        ctx.fillText('👁  SPECTATING: ' + clipName(_specTarget.name || 'Pemain', 14) + ' (' + _specIdx + '/' + _specTargets.length + ')', W/2, BTN_Y - 64);
+        ctx.font = 'bold 13px Fredoka, system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.fillText('Skor ' + Math.floor(_specTarget.score || 0) + '   •   ← → ganti pemain', W/2, BTN_Y - 40);
       } else {
         ctx.font = 'bold 34px Fredoka, system-ui, -apple-system, sans-serif';
         ctx.fillStyle = '#FF6B6B';
@@ -4234,6 +4357,9 @@ if (raceState.phase === 'playing' && raceState.localDead && raceState.spectating
         ctx.font = 'bold 16px Fredoka, system-ui, -apple-system, sans-serif';
         ctx.fillStyle = 'rgba(255,255,255,0.9)';
         ctx.fillText('Skor: ' + score, W/2, H/2 + 10);
+        ctx.font = 'bold 14px Fredoka, system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.fillText(_specTargets.length ? 'Mengalihkan ke pemain lain...' : 'Menunggu hasil race...', W/2, H/2 + 38);
       }
       ctx.restore();
     }
@@ -4264,16 +4390,19 @@ if (raceState.phase === 'playing' && raceState.localDead && raceState.spectating
 }
 
 let last = performance.now();
-function loop(now){
-  let dt = (now-last)/1000;
+/* Majukan race sebesar waktu nyata yang lewat. Dipanggil dari rAF, dan dari
+   timer saat tab multiplayer di-background (rAF berhenti di sana). */
+function advance(now){
+  let dt = Math.max(0, (now-last)/1000);
   last = now;
-  if (dt > 0.05) dt = 0.05;
-  if (dt < 0) dt = 0;
+  // Multiplayer mengejar waktu yang terlewat supaya tab yang tidur tidak kebal.
+  dt = Math.min(dt, net.mode === 'solo' ? 0.25 : 2.5);
 
   if (state === 'race' && !(paused && net.mode === 'solo')){
     if (raceState.phase === 'countdown'){
       if (performance.now() >= raceState.startAt){
         raceState.phase = 'playing';
+        dt = Math.min(dt, (performance.now() - raceState.startAt) / 1000);
       }
     }
     if (raceState.phase === 'playing' && net.mode !== 'solo'){
@@ -4299,18 +4428,24 @@ function loop(now){
         }
       }
     }
-    updateGame(dt);
+    simAcc += dt;
+    while (simAcc >= SIM_STEP){
+      simAcc -= SIM_STEP;
+      simPrev = { x: player.x, y: player.y, camY };
+      updateGame(SIM_STEP);
+      if (state !== 'race'){ simAcc = 0; break; }
+    }
 
-if (raceState.spectating){
-  const _targets = aliveSpectateTargets();
-  if (!_targets.length || !_targets.includes(raceState.spectateTarget)){
-    raceState.spectateTarget = _targets.length ? _targets[0] : null;
-    raceState.spectating = !!raceState.spectateTarget;
-  }
-  const _sp = raceState.spectateTarget ? net.players[raceState.spectateTarget] : null;
-  if (_sp){
-    const _tc = _sp.y - H*0.42;
-    camY += (_tc - camY) * Math.min(1, dt * 13);
+if (raceState.localDead && raceState.phase !== 'ended'){
+  const _targets = syncSpectateTarget();
+  if (_targets.length && raceState.spectateTarget){
+    const _sp = net.players[raceState.spectateTarget];
+    if (_sp){
+      const _tc = _sp.y - H*0.42;
+      // Kamera spectator lebih halus saat target berganti agar tidak melompat.
+      const _camK = (performance.now() - (raceState.specateSwitchAt || 0) < 350) ? 8 : 13;
+      camY += (_tc - camY) * Math.min(1, dt * _camK);
+    }
   }
 }
 
@@ -4318,7 +4453,6 @@ if (raceState.spectating){
       raceState.aliveCheckTimer -= dt;
       if (raceState.aliveCheckTimer <= 0){
         raceState.aliveCheckTimer = 0.5;
-        raceState.fallGrace = 0;
         checkHostEndCondition();
       }
     }
@@ -4336,10 +4470,27 @@ if (raceState.spectating){
     }
   }
 
-  // debug ekspor ringan untuk inspeksi
-  render(dt);
+}
+
+function loop(now){
+  const frameDt = clamp((now-last)/1000, 0, 0.05);
+  advance(now);
+  // Gambar di antara dua langkah simulasi agar gerak mulus di semua refresh rate.
+  const smooth = state === 'race' && raceState.phase === 'playing' && !raceState.localDead && simPrev && !paused;
+  if (smooth){
+    const px = player.x, py = player.y, pc = camY, f = simAcc / SIM_STEP;
+    if (Math.abs(px - simPrev.x) < W/2) player.x = simPrev.x + (px - simPrev.x) * f;
+    player.y = simPrev.y + (py - simPrev.y) * f;
+    camY = simPrev.camY + (pc - simPrev.camY) * f;
+    render(frameDt);
+    player.x = px; player.y = py; camY = pc;
+  } else render(frameDt);
   requestAnimationFrame(loop);
 }
+
+setInterval(() => {
+  if (document.hidden && state === 'race' && net.mode !== 'solo') advance(performance.now());
+}, 250);
 
 window.addEventListener('keydown', function(e){
   const k = e.key, c = e.code;
@@ -4446,7 +4597,7 @@ function startRace(isMulti){
       const p = net.players[pid];
       if (!p) return;
       p.score = 0; p.coinCount = 0; p.powerTimer = 0; p.alive = true; p.spectateTarget = null;
-      p._auditScore = 0;
+      p._audit = null;
       if (pid !== net.myId){
         p.x = W/2; p.y = START_Y; p.vx = 0; p.vy = 0;
         p.history = [];
@@ -4489,7 +4640,7 @@ function resetRaceState(){
   Object.keys(net.players).forEach(pid => {
     const p = net.players[pid];
     p.score = 0; p.coinCount = 0; p.powerTimer = 0; p.alive = true; p.spectateTarget = null;
-    p._auditScore = 0;
+    p._audit = null;
     p.ready = true; // siap untuk race berikutnya
   });
 
@@ -4848,7 +4999,8 @@ document.addEventListener('visibilitychange', () => {
     }
     return;
   }
-  last = performance.now();
+  // Multiplayer: biarkan advance() mengejar sisa waktu, jangan dilewati.
+  if (!(state === 'race' && net.mode !== 'solo')) last = performance.now();
 });
 
 roomInput.addEventListener('keydown', e => {

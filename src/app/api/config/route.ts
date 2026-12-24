@@ -48,7 +48,7 @@ export async function GET() {
 
   // Return only safe config - credentials embedded in URL server-side
   const config = {
-    appId: 'blobby-jelly-v1',
+    appId: 'blobby-jelly-v2',
     relayUrls: [emqxWsUrl],
     rtcConfig: { iceServers }
   };
