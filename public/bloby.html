@@ -13,49 +13,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#070918">
+<meta name="theme-color" content="#0A0A0B">
 <title>Blobby — Jelly Jump</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --paper:#070918; --ink:#FFF7E0; --amber:#FFD02E; --amber-soft:#FFE27A;
-    --mint:#4ADE80; --coral:#FF6B6B; --muted:rgba(255,247,224,0.65);
+    --paper:#0A0A0B; --surface:#141416; --ink:#EDEDF0; --ink-3:#85858E;
+    --line:rgba(237,237,240,.13); --line-strong:rgba(237,237,240,.26);
+    --accent:#FFD02E; --danger:#FF8F8F;
+    --sans:Geist,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --mono:'Geist Mono',ui-monospace,Menlo,Consolas,monospace;
   }
   *{margin:0;padding:0;box-sizing:border-box;
     -webkit-tap-highlight-color:transparent;
     -webkit-user-select:none;user-select:none;}
-  html,body{height:100%;width:100%;overflow:hidden;background:#070918;
-    font-family:Fredoka,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  html,body{height:100%;width:100%;overflow:hidden;background:var(--paper);
+    font-family:var(--sans);
     touch-action:none;overscroll-behavior:none;position:fixed;inset:0;}
   body{display:flex;align-items:center;justify-content:center;}
   canvas{display:block;border-radius:16px;
-    box-shadow:0 24px 70px rgba(0,0,0,.65);touch-action:none;cursor:pointer;
+    box-shadow:0 0 0 1px var(--line);touch-action:none;
     max-width:100%;max-height:100%;}
   #roomInput{
     display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    width:200px;padding:12px 16px;font-size:22px;font-weight:bold;
+    box-sizing:border-box;width:min(calc(100vw - 48px),336px);padding:14px 16px 14px 24px;font-size:28px;font-weight:500;
     letter-spacing:8px;text-align:center;text-transform:uppercase;
-    background:rgba(7,9,24,0.85);color:#FFD02E;border:2px solid #FFD02E;
-    border-radius:12px;outline:none;font-family:'Space Mono',monospace;z-index:100;
+    background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);
+    border-radius:12px;outline:none;font-family:var(--mono);z-index:100;
   }
+  #roomInput::placeholder{color:var(--ink-3);opacity:.6;}
   #nameInput{
     display:none;position:fixed;z-index:100;box-sizing:border-box;
-    padding:0 14px;margin:0;
-    font-family:Fredoka,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-    font-weight:600;font-size:20px;text-align:center;letter-spacing:0.3px;
-    background:rgba(7,9,24,0.9);color:#FFD02E;
-    border:1px solid rgba(255,247,224,0.18);border-radius:12px;
-    outline:none;caret-color:#FFD02E;touch-action:manipulation;
-    -webkit-user-select:text;user-select:text;
-    transition:border-color 160ms ease-out,background-color 160ms ease-out;
+    padding:0 14px;margin:0;font-family:var(--sans);font-weight:500;font-size:16px;text-align:left;
+    background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:12px;
+    outline:none;touch-action:manipulation;-webkit-user-select:text;user-select:text;
   }
-  #nameInput::placeholder{color:rgba(255,247,224,0.55);}
-  #nameInput:focus{border-color:#FFD02E;background:rgba(7,9,24,0.97);}
-  #nameInput.invalid{border-color:rgba(255,107,107,0.85);}
-  #nameInput.invalid:focus{border-color:#FF6B6B;}
-  #nameInput::selection{background:rgba(255,208,46,0.3);color:#FFF7E0;}
+  #nameInput::placeholder{color:var(--ink-3);}
+  #roomInput:focus,#nameInput:focus,#chatInput:focus{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);}
+  #nameInput.invalid,#nameInput.invalid:focus{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger);}
+  #nameInput::selection{background:rgba(237,237,240,.25);}
   @media (pointer:coarse){canvas{border-radius:0;box-shadow:none;}}
 </style>
 </head>
@@ -103,6 +101,88 @@ function rng(){
   return rngState / 4294967296;
 }
 function rngRange(a,b){ return a + rng()*(b-a); }
+
+/* Hallmark · genre: modern-minimal · macrostructure: Marquee Hero · studied: yes · DNA-source: url
+ * source-url: https://vercel.com/home · observed-fonts: Geist · paper: hampir hitam · aksen: kuning jelly
+ * Chrome netral; warna hanya untuk karakter, jelly, dan langit. */
+const UI = {
+  bg:'#0A0A0B', surface:'#141416', raised:'#1D1D20',
+  line:'rgba(237,237,240,0.13)', lineStrong:'rgba(237,237,240,0.26)',
+  ink:'#EDEDF0', ink2:'#A6A6AE', ink3:'#85858E',
+  accent:'#FFD02E', ok:'#7DD8A0', danger:'#FF8F8F',
+  hud:'rgba(10,10,11,0.72)'
+};
+const PAD = 32; // margin kiri/kanan semua layar
+const REDUCED_MOTION = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function uiFont(size, weight, family){ return (weight||400) + ' ' + size + 'px ' + (family || 'Geist') + ', system-ui, -apple-system, sans-serif'; }
+// Muat font lebih awal; teks canvas tidak selalu memicunya tepat waktu.
+if (document.fonts && document.fonts.load){
+  ['400 16px Geist','500 16px Geist','600 16px Geist','500 16px "Geist Mono"','600 16px Fredoka'].forEach(f => { document.fonts.load(f).catch(()=>{}); });
+}
+// Satu pintu untuk teks: o = { s:ukuran, w:tebal, c:warna, a:rata, ls:tracking, f:font, max:lebar }
+function txt(str, x, y, o){
+  o = o || {};
+  ctx.save();
+  let s = o.s || 14;
+  ctx.font = uiFont(s, o.w, o.f);
+  if (o.max){ while (s > 11 && ctx.measureText(str).width > o.max){ s--; ctx.font = uiFont(s, o.w, o.f); } }
+  if ('letterSpacing' in ctx) ctx.letterSpacing = (o.ls != null ? o.ls : (s >= 24 ? -s*0.04 : 0)) + 'px';
+  ctx.textAlign = o.a || 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = o.c || UI.ink;
+  ctx.fillText(str, x, y);
+  const w = ctx.measureText(str).width;
+  ctx.restore();
+  return w;
+}
+function num(n){ return Math.floor(n || 0).toLocaleString('id-ID'); }
+function screenBg(){ ctx.fillStyle = UI.bg; ctx.fillRect(-40,-40,W+80,H+80); }
+function screenTitle(title, sub, y){
+  y = y || 56;
+  txt(title, PAD, y, { s:32, w:600 });
+  if (sub) txt(sub, PAD, y+32, { c:UI.ink2 });
+}
+function hairline(y){ ctx.fillStyle = UI.line; ctx.fillRect(PAD, y, W-PAD*2, 1); }
+
+// Ikon garis (kisi 24, gaya lucide) supaya satu set dan satu ketebalan.
+const ICONS = {
+  pencil:'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4',
+  copy:'M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2',
+  check:'M20 6 9 17l-5-5', x:'M18 6 6 18M6 6l12 12', right:'m9 18 6-6-6-6',
+  lock:'M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4',
+  eye:'M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+  bounce:'m7 15 5 5 5-5M7 9l5-5 5 5', sides:'m8 7-5 5 5 5M16 7l5 5-5 5M3 12h18', up2:'m17 11-5-5-5 5M17 18l-5-5-5 5',
+  zap:'M13 2 4 14h7l-1 8 9-12h-7z', height:'M12 21V3M5 10l7-7 7 7',
+  waves:'M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 17c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2'
+};
+const iconCache = {};
+function icon(name, cx, cy, size, color){
+  const p = iconCache[name] || (iconCache[name] = new Path2D(ICONS[name]));
+  const k = size/24;
+  ctx.save();
+  ctx.translate(cx-size/2, cy-size/2); ctx.scale(k, k);
+  ctx.strokeStyle = color; ctx.lineWidth = 1.5/k; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.stroke(p);
+  ctx.restore();
+}
+
+// Penunjuk mouse untuk state hover/tekan pada tombol canvas.
+const ptr = { x:-1, y:-1, down:false };
+canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse'){ ptr.x = logicalX(e.clientX); ptr.y = logicalY(e.clientY); } });
+canvas.addEventListener('pointerdown', e => { ptr.x = logicalX(e.clientX); ptr.y = logicalY(e.clientY); ptr.down = true; });
+['pointerup','pointercancel'].forEach(n => canvas.addEventListener(n, e => { ptr.down = false; if (e.pointerType !== 'mouse') ptr.x = ptr.y = -1; }));
+canvas.addEventListener('pointerleave', () => { ptr.x = ptr.y = -1; ptr.down = false; });
+let hotCursor = false;
+function hot(r){ const h = pointInRect(ptr.x, ptr.y, r); if (h) hotCursor = true; return h; }
+
+// Permukaan yang bisa diketuk: latar + garis tipis, naik satu tingkat saat hover.
+function surface(r, rad, tappable){
+  const h = tappable && hot(r);
+  ctx.fillStyle = h ? UI.raised : UI.surface;
+  roundRect(r.x, r.y, r.w, r.h, rad); ctx.fill();
+  ctx.strokeStyle = h ? UI.lineStrong : UI.line; ctx.lineWidth = 1;
+  roundRect(r.x+0.5, r.y+0.5, r.w-1, r.h-1, rad); ctx.stroke();
+}
 
 /* ---------- Constants ---------- */
 const GRAV=2300, JUMP_V=-830, MOVE_SPEED=440, MAX_FALL=1900;
@@ -446,7 +526,7 @@ async function createRoom(){
   net.hostPlayerId = net.myId;
   net.connecting = true;
   net.roomCode = genRoomCode();
-  net.status = 'Menyiapkan room...';
+  net.status = '';
   setScene('waiting');
 
   try {
@@ -488,7 +568,7 @@ async function joinRoomNet(code){
   net.hostPlayerId = '';
   net.connecting = true;
   net.roomCode = code.toUpperCase();
-  net.status = 'Menghubungkan...';
+  net.status = '';
   setScene('waiting');
 
   try {
@@ -510,7 +590,7 @@ async function joinRoomNet(code){
         pid => pid !== net.myId && net.players[pid] && net.players[pid].isHost
       );
       if (!hasHost) {
-        net.status = '❌ Room belum ditemukan. Cek kode, atau tekan Batalkan.';
+        net.status = 'Room belum ditemukan. Cek lagi kodenya.';
       }
     }, 8000);
 
@@ -599,7 +679,7 @@ function promoteAfterHostLeave(){
   if (newHostId === net.myId){
     net.isHost = true;
     Object.keys(net.players).forEach(pid => { net.players[pid]._audit = null; });
-    net.status = '👑 Host keluar - kamu jadi host baru';
+    net.status = 'Host keluar, kamu jadi host baru';
     try {
       net.actions.sendHello({id: net.myId, name: myName, nameColor: myNameColor, skin: selectedSkin, isHost: true});
     } catch(e){}
@@ -614,12 +694,11 @@ function promoteAfterHostLeave(){
   } else {
     net.isHost = false;
     const p = net.players[newHostId];
-    net.status = 'Host keluar - host baru: ' + (p ? p.name : 'pemain lain');
+    net.status = 'Host keluar, host baru: ' + (p ? p.name : 'pemain lain');
   }
 
   setTimeout(() => {
     if (net.status && net.status.indexOf('Host keluar') === 0){ net.status = ''; }
-    else if (net.status && net.status.indexOf('👑 Host keluar') === 0){ net.status = ''; }
   }, 4000);
 }
 
@@ -1127,6 +1206,7 @@ function resetGame(seed){
   if (seed != null) setSeed(seed);
   player = { x: W/2, y: START_Y, vx:0, vy:0, w:46, h:46, sq:1 };
   platforms = []; coins = []; particles = [];
+  skyEventList = []; skyEventCooldown = {}; skyLastCam = null; // langit baru tiap run
   camY = 0; coinCount = 0; coinsTotal = 0; powerTimer = 0; powerTextTimer = 0;
   cloudSeed = Math.random()*100; // tata awan beda tiap run
   score = 0; maxReach = START_Y; flash = 0; shake = 0;
@@ -1540,9 +1620,9 @@ function updateDailyChallenge(finalScore){
       localStorage.setItem('blobby_daily_reward_claimed', '1');
       totalCoins += 1500;
       saveSkins();
-      if (typeof showToast === 'function') showToast('🏆 Daily Challenge 10 hari berturut! +' + (1500 + DAILY_REWARD) + ' koin');
+      if (typeof showToast === 'function') showToast('Tantangan harian 10 hari selesai, +' + (1500 + DAILY_REWARD) + ' koin');
     } else if (typeof showToast === 'function') {
-      showToast('Daily Challenge: ' + streak + '/10 hari · +' + DAILY_REWARD + ' koin');
+      showToast('Tantangan harian ' + streak + '/10, +' + DAILY_REWARD + ' koin');
     }
   }catch(e){}
 }
@@ -1659,6 +1739,18 @@ const SKY_KEYS = [
   { h:4500, label:'edge',   star:0.7,  top:[14,16,44],    mid:[30,28,72],    bot:[70,55,100] },
   { h:5500, label:'space',  star:1,    top:[4,5,14],      mid:[8,9,24],      bot:[18,16,40] }
 ];
+// Nama lapisan yang sedang dilewati, dipakai di HUD dan layar akhir.
+const SKY_LAYERS = [[1800,'Langit rendah'],[3400,'Langit senja'],[4500,'Stratosfer'],[6800,'Orbit Bumi'],
+  [8900,'Dekat Venus'],[10900,'Dekat Mars'],[12900,'Dekat Jupiter'],[14900,'Dekat Saturnus'],[18600,'Bima Sakti']];
+// Versi untuk di tengah kalimat: "Sampai dekat Venus", "Sampai Bima Sakti".
+function skyReach(h){
+  const n = skyLayerName(h);
+  return 'Sampai ' + (n === 'Bima Sakti' ? n : n[0].toLowerCase() + n.slice(1));
+}
+function skyLayerName(h){
+  for (const [max, name] of SKY_LAYERS) if (h < max) return name;
+  return 'Lubang hitam';
+}
 // Interpolasi satu channel warna
 function lerp3(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]; }
 function rgbStr(c){ return 'rgb('+Math.round(c[0])+','+Math.round(c[1])+','+Math.round(c[2])+')'; }
@@ -1688,11 +1780,14 @@ let starCache = null;
 function getStars(){
   if (starCache) return starCache;
   starCache = [];
+  // Deret acak tetap. hash() berbasis sinus berkorelasi dan membentuk garis diagonal.
+  let q = 20261225;
+  const next = () => { q = (Math.imul(q ^ (q >>> 15), 2246822519) + 0x9E3779B9) >>> 0; return ((q ^ (q >>> 13)) >>> 0) / 4294967296; };
   for (let i=0;i<180;i++){
-    const r1=hash(i*3.7+1), r2=hash(i*7.3+2), r3=hash(i*13.1+3), r4=hash(i*17.7+4), r5=hash(i*23.3+5);
+    const r1=next(), r2=next(), r3=next(), r4=next(), r5=next();
     starCache.push({
       x: r1, y: r2,
-      par: 0.1 + r3*0.25, // makin jauh, makin lambat gerak
+      par: 0.03 + r3*0.12, // makin jauh, makin lambat gerak
       size: 0.6 + r4*1.6,
       ci: Math.floor(r5*3) % 3,
       ph: r1*6.283, sp: 0.6 + r2*1.8
@@ -1719,7 +1814,7 @@ function drawStars(opacity){
     ctx.fillStyle = 'rgba(' + STAR_COLORS[s.ci] + ',1)';
     ctx.beginPath(); ctx.arc(s.x*W, y, s.size, 0, 6.283); ctx.fill();
     // Kilau silang untuk bintang besar saat di space
-    if (s.size > 1.6 && opacity > 0.5){
+    if (s.size > 2.08 && opacity > 0.5){
       ctx.globalAlpha = a*0.35;
       ctx.fillRect(s.x*W - s.size*2.2, y - 0.5, s.size*4.4, 1);
       ctx.fillRect(s.x*W - 0.5, y - s.size*2.2, 1, s.size*4.4);
@@ -1743,25 +1838,14 @@ function drawStars(opacity){
    ke galaksi (14800). */
 const PLANETS = [
   { name:'Venus',   color:'#D9B36A', dark:'#8A6530', light:'#F5E2B0',
-    visibleFrom:6800, visibleTo:9000, size:12, xRatio:0.7,  yRatio:0.3, glow:false, swirls:true },
+    visibleFrom:6800, visibleTo:9000, size:24, xRatio:0.72,  yRatio:0.3, glow:false, swirls:true },
   { name:'Mars',    color:'#C1440E', dark:'#7A2A0A', light:'#E8804F',
-    visibleFrom:8800, visibleTo:11000, size:10, xRatio:0.15, yRatio:0.28, glow:false },
+    visibleFrom:8800, visibleTo:11000, size:18, xRatio:0.2, yRatio:0.28, glow:false },
   { name:'Jupiter', color:'#D4A574', dark:'#8A6238', light:'#F0D0A0',
-    visibleFrom:10800, visibleTo:13000, size:18, xRatio:0.78, yRatio:0.34, bands:true, glow:true },
+    visibleFrom:10800, visibleTo:13000, size:52, xRatio:0.76, yRatio:0.34, bands:true, glow:true },
   { name:'Saturn',  color:'#E8D4A0', dark:'#9A7F4E', light:'#FFF2CC',
-    visibleFrom:12800, visibleTo:15000, size:20, xRatio:0.35, yRatio:0.22, hasRing:true, glow:true }
+    visibleFrom:12800, visibleTo:15000, size:36, xRatio:0.3, yRatio:0.22, hasRing:true, glow:true }
 ];
-const PLANET_RISE = 400, PLANET_SET = 400; // panjang fase terbit/terbenam
-// Easing halus untuk gerak terbit/terbenam (Impeccable)
-function easeInOutQuad(t){ t = clamp(t,0,1); return t<0.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2; }
-// State machine per planet: waiting|rising|active|setting|done
-function getPlanetState(p, h){
-  if (h < p.visibleFrom) return 'waiting';
-  if (h < p.visibleFrom+PLANET_RISE) return 'rising';
-  if (h <= p.visibleTo-PLANET_SET) return 'active';
-  if (h <= p.visibleTo) return 'setting';
-  return 'done';
-}
 // Lingkaran planet dengan shading + glow halus
 function drawPlanetBody(px, py, r, p){
   ctx.save();
@@ -1782,69 +1866,35 @@ function drawPlanetBody(px, py, r, p){
 // Render planet dalam zonanya: terbit dari bawah horizon (fade-in),
 // posisi normal di tengah zona, terbenam turun ke bawah (fade-out)
 function drawPlanets(h){
-  h = Math.max(0, h || 0);
+  // Pemain naik, jadi planet datang dari atas dan tertinggal ke bawah.
   for (const p of PLANETS){
-    const st = getPlanetState(p, h);
-    if (st === 'waiting' || st === 'done') continue;
-    // rising: fade-in + naik dari bawah (ease-out); setting: sebaliknya
-    let a, yOff;
-    if (st === 'rising'){
-      const f = easeInOutQuad((h-p.visibleFrom)/PLANET_RISE);
-      a = f; yOff = (1-f)*(H+60 - p.yRatio*H);
-    } else if (st === 'setting'){
-      const f = easeInOutQuad((p.visibleTo-h)/PLANET_SET);
-      a = f; yOff = (1-f)*(H+60 - p.yRatio*H);
-    } else { a = 1; yOff = 0; }
-    if (a <= 0.01) continue;
-    const px = p.xRatio*W, py = p.yRatio*H + yOff, r = p.size;
-    ctx.save();
-    ctx.globalAlpha = a;
-    // Ring Saturnus: separuh belakang dulu, separuh depan setelah badan
-    if (p.hasRing){
-      ctx.save();
-      ctx.translate(px, py); ctx.rotate(-0.35);
-      ctx.globalAlpha = a*0.5;
-      ctx.strokeStyle = p.light; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(0, 0, r*1.9, r*0.55, 0, Math.PI, 2*Math.PI); ctx.stroke();
-      ctx.restore();
-    }
+    if (h < p.visibleFrom || h > p.visibleTo) continue;
+    const m = p.size*2 + 8, u = (h-p.visibleFrom)/(p.visibleTo-p.visibleFrom);
+    const px = p.xRatio*W, py = -m + u*(H+m*2), r = p.size;
+    if (p.hasRing) drawPlanetRing(px, py, r, p, Math.PI, 2*Math.PI);
     drawPlanetBody(px, py, r, p);
     ctx.save();
-    ctx.globalAlpha = a;
     ctx.translate(px, py);
     ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.clip();
     if (p.bands){
-      // Pita horizontal Jupiter
-      ctx.fillStyle = 'rgba(255,242,220,0.5)';
+      ctx.fillStyle = 'rgba(255,242,220,0.32)';
       ctx.fillRect(-r, -r*0.45, r*2, r*0.22);
       ctx.fillRect(-r, r*0.15, r*2, r*0.18);
-      ctx.fillStyle = 'rgba(90,60,30,0.35)';
+      ctx.fillStyle = 'rgba(90,60,30,0.28)';
       ctx.fillRect(-r, -r*0.1, r*2, r*0.2);
     } else if (p.swirls){
-      // Pusaran lembut Venus
-      ctx.strokeStyle = 'rgba(245,226,176,0.55)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(245,226,176,0.4)'; ctx.lineWidth = r*0.12; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.arc(-r*0.1, -r*0.1, r*0.5, 0.3, 2.4); ctx.stroke();
       ctx.beginPath(); ctx.arc(r*0.15, r*0.2, r*0.35, 2.8, 5.2); ctx.stroke();
     } else if (!p.hasRing){
-      // Kawah Mars: beberapa titik gelap
       ctx.fillStyle = 'rgba(90,30,10,0.4)';
       ctx.beginPath(); ctx.arc(-r*0.3, -r*0.1, r*0.18, 0, 6.283); ctx.fill();
       ctx.beginPath(); ctx.arc(r*0.25, r*0.3, r*0.13, 0, 6.283); ctx.fill();
       ctx.beginPath(); ctx.arc(r*0.1, -r*0.45, r*0.1, 0, 6.283); ctx.fill();
     }
     ctx.restore();
-    if (p.hasRing){
-      // Separuh depan ring menutup badan planet
-      ctx.save();
-      ctx.globalAlpha = a*0.9;
-      ctx.translate(px, py); ctx.rotate(-0.35);
-      ctx.strokeStyle = p.light; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(0, 0, r*1.9, r*0.55, 0, 0, Math.PI); ctx.stroke();
-      ctx.restore();
-    }
-    ctx.restore();
+    if (p.hasRing) drawPlanetRing(px, py, r, p, 0, Math.PI);
   }
-  ctx.globalAlpha = 1;
 }
 
 /* ============================================================
@@ -1858,10 +1908,19 @@ function drawPlanets(h){
 const GALAXY_FROM = 14800, GALAXY_TO = 19000, GALAXY_FADE = 800;
 /* B1.4 revisi 3: nebula redup menemani sejak 4000, bertahan sepanjang
    planet + galaksi, baru terbenam 19000-20000. */
+function drawPlanetRing(px, py, r, p, from, to){
+  ctx.save();
+  ctx.translate(px, py); ctx.rotate(-0.35);
+  ctx.globalAlpha = from === 0 ? 0.9 : 0.5;
+  ctx.strokeStyle = p.light; ctx.lineWidth = r*0.14;
+  ctx.beginPath(); ctx.ellipse(0, 0, r*1.9, r*0.55, 0, from, to); ctx.stroke();
+  ctx.restore();
+}
+
 function nebulaAlpha(h){
-  if (h < 4000 || h > 20000) return 0;
-  return Math.min(clamp((h-4000)/4000,0,1)*0.5+0.08,
-                  clamp((20000-h)/1000,0,1));
+  // Nebula hanya di luar tata surya: mulai menjelang galaksi.
+  if (h < 13600 || h > 20000) return 0;
+  return Math.min(clamp((h-13600)/1800,0,1)*0.58, clamp((20000-h)/1000,0,1));
 }
 function drawNebulaBack(h){
   const a = nebulaAlpha(h);
@@ -1886,43 +1945,41 @@ function drawNebulaBack(h){
 const EARTH_FROM = 4500, EARTH_TO = 6800, EARTH_FADE = 600;
 function drawEarth(h){
   if (h < EARTH_FROM || h > EARTH_TO) return;
-  const a = Math.min(clamp((h-EARTH_FROM)/EARTH_FADE,0,1),
-                     clamp((EARTH_TO-h)/EARTH_FADE,0,1));
+  const a = clamp((h-EARTH_FROM)/EARTH_FADE,0,1);
   if (a <= 0.01) return;
-  const R = 520, cx = W/2, cy = H + R - 90;
+  // Setelah terlihat, Bumi mengecil dan tenggelam ke bawah karena kita menjauh.
+  const away = clamp((h-EARTH_FROM-EARTH_FADE)/(EARTH_TO-EARTH_FROM-EARTH_FADE),0,1);
+  const R = 520 - away*200, sink = away*290, cx = W/2, cy = H + R - 90 + sink;
   ctx.save();
   ctx.globalAlpha = a;
-  // Pendar atmosfer di bibir horizon
-  ctx.strokeStyle = 'rgba(120,220,200,0.5)'; ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI*1.15, Math.PI*1.85); ctx.stroke();
-  // Samudra + daratan (terpotong lingkaran Bumi)
+  ctx.strokeStyle = 'rgba(150,205,255,0.4)'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(cx, cy, R+2, Math.PI*1.1, Math.PI*1.9); ctx.stroke();
   const g = ctx.createRadialGradient(cx-120, cy-R-40, 30, cx, cy, R);
-  g.addColorStop(0, 'rgba(70,170,200,0.95)');
-  g.addColorStop(1, 'rgba(20,60,120,0.95)');
+  g.addColorStop(0, '#4AA3C4'); g.addColorStop(1, '#143C78');
   ctx.fillStyle = g;
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.fill();
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.clip();
-  ctx.fillStyle = 'rgba(90,180,120,0.9)';
-  ctx.beginPath(); ctx.ellipse(cx-90, cy-R+55, 70, 22, 0.2, 0, 6.283); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(cx+110, cy-R+80, 55, 18, -0.2, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.fill(); ctx.clip();
+  const k = R/520;
+  ctx.fillStyle = 'rgba(90,170,120,0.9)';
+  ctx.beginPath(); ctx.ellipse(cx-90*k, cy-R+55*k, 70*k, 22*k, 0.2, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx+110*k, cy-R+80*k, 55*k, 18*k, -0.2, 0, 6.283); ctx.fill();
   ctx.restore();
-  // Aurora: 2 pita bergelombang di atas horizon (bergerak pelan)
+  // Aurora menempel pada horizon, jadi ikut tenggelam bersama Bumi.
   ctx.save();
-  ctx.globalAlpha = a*0.35;
-  const now = performance.now()*0.0006;
-  for (let k=0;k<2;k++){
-    ctx.strokeStyle = k ? 'rgba(120,255,190,0.8)' : 'rgba(150,220,255,0.7)';
-    ctx.lineWidth = 10 - k*4; ctx.lineCap = 'round';
-    ctx.beginPath();
-    const baseY = H - 130 - k*36;
-    for (let x=0;x<=W;x+=16){
-      const y = baseY + Math.sin(x*0.03 + now + k*2)*14 - (x/W)*20;
-      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
+  ctx.globalAlpha = a*0.3*(1-away);
+  const now = REDUCED_MOTION ? 0 : performance.now()*0.0006;
+  for (let k2=0;k2<2;k2++){
+    const baseY = H - 104 - k2*30 + sink, tall = 90 + k2*30;
+    const wave = x => baseY + Math.sin(x*0.018 + now + k2*2)*12 + Math.sin(x*0.041 - now*0.7)*5;
+    const cg = ctx.createLinearGradient(0, baseY - tall, 0, baseY + 14);
+    const col = k2 ? '150,220,255' : '120,255,190';
+    cg.addColorStop(0, 'rgba('+col+',0)'); cg.addColorStop(0.8, 'rgba('+col+',0.55)'); cg.addColorStop(1, 'rgba('+col+',0)');
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.moveTo(0, wave(0));
+    for (let x=16;x<=W;x+=16) ctx.lineTo(x, wave(x));
+    for (let x=W;x>=0;x-=16) ctx.lineTo(x, wave(x) - tall);
+    ctx.closePath(); ctx.fill();
   }
   ctx.restore();
-  ctx.globalAlpha = 1;
 }
 // Bintang galaksi: cache sekali, posisi menempel pita Milky Way
 let galaxyStarCache = null;
@@ -1945,16 +2002,12 @@ function drawMilkyWay(a){
   ctx.save();
   ctx.translate(W*0.5, H*0.45);
   ctx.rotate(-0.5);
-  // Lapis cahaya: lebar & redup -> sempit & terang (kedalaman)
-  ctx.fillStyle = 'rgba(190,198,232,' + (0.10*a).toFixed(3) + ')';
-  ctx.fillRect(-W, -70, W*2, 140);
-  ctx.fillStyle = 'rgba(205,210,240,' + (0.13*a).toFixed(3) + ')';
-  ctx.fillRect(-W, -40, W*2, 80);
-  ctx.fillStyle = 'rgba(225,228,250,' + (0.15*a).toFixed(3) + ')';
-  ctx.fillRect(-W, -18, W*2, 36);
-  // Jalur debu gelap di tengah (ciri khas Milky Way)
-  ctx.fillStyle = 'rgba(6,7,18,' + (0.28*a).toFixed(3) + ')';
-  ctx.fillRect(-W, -4, W*2, 9);
+  // Satu pita cahaya yang memudar ke dua sisi, dengan jalur debu di tengah.
+  const band = ctx.createLinearGradient(0, -95, 0, 95);
+  [[0,0],[0.25,0.07],[0.42,0.26],[0.49,0.16],[0.53,0.14],[0.6,0.24],[0.78,0.06],[1,0]].forEach(([o,v]) => {
+    band.addColorStop(o, 'rgba(208,214,242,' + (v*a).toFixed(3) + ')');
+  });
+  ctx.fillStyle = band; ctx.fillRect(-W, -95, W*2, 190);
   // Noise: titik-titik gugus bintang sepanjang pita
   for (let i=0;i<46;i++){
     const nx = (hash(i*13.7+41)-0.5)*W*1.8;
@@ -2042,7 +2095,7 @@ function drawBlackHole(h){
     }
     ctx.restore();
   }
-  const px = W*0.5, py = H*0.38, rHole = 22+grow, rDisk = 46+grow*1.6;
+  const px = W*0.68, py = H*0.24, rHole = 22+grow, rDisk = 46+grow*1.6;
   // Kemiringan disk bergoyang pelan terhadap kedalaman (lensing hidup)
   const tilt = -0.3 + Math.sin(bhT*0.00008)*0.08;
   ctx.save();
@@ -2128,15 +2181,22 @@ function drawBlackHole(h){
    sequence platform yang memakai seeded RNG.
    ============================================================ */
 // B1.3 revisi 2: rentang event ikut timeline baru (langit terang diperlama).
+// Urutan mengikuti ketinggian nyata: burung, paralayang, balon, pesawat,
+// meteor (terbakar di atmosfer), satelit & puing (orbit Bumi saja),
+// asteroid (antara Mars dan Jupiter), komet (ruang antarplanet).
 const SKY_EVENT_DEFS = [
-  { minH:0,    maxH:800,   type:'paraglider', speed:2,  yOffset:0.3, chance:0.01,  size:0.5 },
-  { minH:0,    maxH:900,   type:'bird',       speed:4,  yOffset:0.25, chance:0.012, size:0.5 },
-  { minH:500,  maxH:3200,  type:'plane',      speed:6,  yOffset:0.4, chance:0.006, size:0.8 },
-  { minH:1000, maxH:3400,  type:'balloon',    speed:1.5,yOffset:0.3, chance:0.005, size:0.6 },
-  { minH:2500, maxH:99999, type:'meteor',     speed:15, yOffset:0.5, chance:0.02,  size:0.4 },
-  { minH:3000, maxH:99999, type:'satellite',  speed:10, yOffset:0.2, chance:0.01,  size:0.5 },
-  { minH:3200, maxH:99999, type:'debris',     speed:8,  yOffset:0.6, chance:0.015, size:0.3 }
+  { minH:0,     maxH:900,   type:'bird',       speed:4,  yOffset:0.25, chance:0.012, size:0.6 },
+  { minH:200,   maxH:1100,  type:'paraglider', speed:2,  yOffset:0.2,  chance:0.01,  size:0.7 },
+  { minH:700,   maxH:2100,  type:'balloon',    speed:1,  yOffset:0.15, chance:0.008, size:0.8 },
+  { minH:1500,  maxH:3300,  type:'plane',      speed:6,  yOffset:0.3,  chance:0.008, size:0.8 },
+  { minH:3000,  maxH:5000,  type:'meteor',     speed:15, yOffset:0.5,  chance:0.02,  size:0.5 },
+  { minH:4700,  maxH:7000,  type:'satellite',  speed:4,  yOffset:0.2,  chance:0.012, size:0.7 },
+  { minH:4900,  maxH:7000,  type:'debris',     speed:3,  yOffset:0.3,  chance:0.01,  size:0.4 },
+  { minH:10300, maxH:11600, type:'asteroid',   speed:1.5,yOffset:0.1,  chance:0.03,  size:1.2 },
+  { minH:7200,  maxH:17500, type:'comet',      speed:5,  yOffset:0.3,  chance:0.004, size:0.7 }
 ];
+const SKY_EVENT_PARALLAX = 0.45;
+let skyLastCam = null;
 const MAX_SKY_EVENTS = 3;   // batas anti-spam
 const SKY_EVENT_COOLDOWN = 5; // detik antar spawn per tipe
 let skyEventList = [];
@@ -2157,7 +2217,7 @@ function spawnSkyEvent(def){
     size: def.size,
     seed: Math.random()*6.283
   };
-  if (def.type === 'meteor'){
+  if (def.type === 'meteor' || def.type === 'comet'){
     // Meteor melesat diagonal dari atas
     ev.x = Math.random()*W;
     ev.y = -30;
@@ -2170,10 +2230,13 @@ function spawnSkyEvent(def){
 // Gerakkan event, spawn baru via dice-roll, buang yang keluar layar
 function updateSkyEvents(dt){
   const h = Math.max(0, -camY);
+  // Objek langit punya tempat di dunia: saat kamera naik, mereka tertinggal ke bawah.
+  const climbed = skyLastCam === null ? 0 : skyLastCam - camY;
+  skyLastCam = camY;
   for (const k in skyEventCooldown){
     skyEventCooldown[k] = Math.max(0, skyEventCooldown[k]-dt);
   }
-  if (skyEventList.length < MAX_SKY_EVENTS){
+  if (dt > 0 && skyEventList.length < MAX_SKY_EVENTS){
     for (const def of SKY_EVENT_DEFS){
       if (h < def.minH || h > def.maxH) continue;
       if ((skyEventCooldown[def.type]||0) > 0) continue;
@@ -2185,10 +2248,10 @@ function updateSkyEvents(dt){
   }
   for (const ev of skyEventList){
     ev.x += ev.vx*dt;
-    ev.y += ev.vy*dt;
+    ev.y += ev.vy*dt + climbed*SKY_EVENT_PARALLAX;
   }
   skyEventList = skyEventList.filter(ev =>
-    ev.x > -110 && ev.x < W+110 && ev.y < H+110);
+    ev.x > -110 && ev.x < W+110 && ev.y > -H && ev.y < H+110);
 }
 function drawSkyEvent(ev){
   const s = ev.size;
@@ -2244,13 +2307,14 @@ function drawSkyEvent(ev){
     ctx.stroke();
     ctx.fillStyle = '#7a4a1e';
     ctx.fillRect(-6*s, 19*s, 12*s, 7*s);
-  } else if (ev.type === 'meteor'){
+  } else if (ev.type === 'meteor' || ev.type === 'comet'){
+    const icy = ev.type === 'comet';
     // Kepala pijar + ekor gradient
     const len = 70*s;
     const ang = Math.atan2(ev.vy, ev.vx);
     const tg = ctx.createLinearGradient(0, 0, -Math.cos(ang)*len, -Math.sin(ang)*len);
-    tg.addColorStop(0, 'rgba(255,247,224,0.95)');
-    tg.addColorStop(1, 'rgba(255,107,61,0)');
+    tg.addColorStop(0, icy ? 'rgba(225,240,255,0.9)' : 'rgba(255,247,224,0.95)');
+    tg.addColorStop(1, icy ? 'rgba(120,180,255,0)' : 'rgba(255,107,61,0)');
     ctx.globalAlpha = 0.9;
     ctx.strokeStyle = tg; ctx.lineWidth = 3*s; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(0, 0);
@@ -2271,13 +2335,14 @@ function drawSkyEvent(ev){
     ctx.globalAlpha = blink;
     ctx.fillStyle = '#FF6B6B';
     ctx.beginPath(); ctx.arc(0, -9*s, 1.8*s, 0, 6.283); ctx.fill();
-  } else if (ev.type === 'debris'){
+  } else if (ev.type === 'debris' || ev.type === 'asteroid'){
     // Puing poligon berputar
     ctx.globalAlpha = 0.7;
     ctx.rotate(performance.now()*0.001 + ev.seed);
-    ctx.fillStyle = '#8A93B8';
+    ctx.fillStyle = ev.type === 'asteroid' ? '#7A6A5C' : '#8A93B8';
     ctx.beginPath();
-    ctx.moveTo(7*s, 0); ctx.lineTo(-5*s, 5*s); ctx.lineTo(-3*s, -6*s);
+    if (ev.type === 'asteroid'){ ctx.moveTo(8*s,-1*s); ctx.lineTo(4*s,6*s); ctx.lineTo(-4*s,7*s); ctx.lineTo(-8*s,1*s); ctx.lineTo(-5*s,-6*s); ctx.lineTo(3*s,-7*s); }
+    else { ctx.moveTo(7*s, 0); ctx.lineTo(-5*s, 5*s); ctx.lineTo(-3*s, -6*s); }
     ctx.closePath(); ctx.fill();
   }
   ctx.restore();
@@ -2285,7 +2350,7 @@ function drawSkyEvent(ev){
 }
 
 function drawBackground(dt){
-  updateSkyEvents(dt || 0.016);
+  updateSkyEvents(dt === undefined ? 0.016 : dt);
   const t = clamp(-camY/14000, 0, 1);
   const sky = getSkyLayer(-camY);
   const g = ctx.createLinearGradient(0,0,0,H);
@@ -2400,12 +2465,8 @@ function drawRisingJelly(){
     ctx.strokeStyle = 'rgba(255,214,214,0.9)'; ctx.lineWidth = 3; ctx.stroke();
   } else if (y < H + 500 && raceState.phase === 'playing' && !raceState.localDead){
     // Peringatan saat jelly mendekat tapi belum terlihat.
-    ctx.font = 'bold 13px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(7,9,24,0.72)';
-    roundRect(W/2-58, H-34, 116, 24, 12); ctx.fill();
-    ctx.fillStyle = '#FF8F8F';
-    ctx.fillText('▲ Jelly ' + Math.ceil((y-H)/10) + ' m', W/2, H-22);
+    hudPill(W/2-64, H-40, 128, 28);
+    txt('Jelly merah ' + Math.max(1, Math.ceil((y-H)/10)) + ' m', W/2, H-26, { s:12, w:500, a:'center', c:UI.danger });
   }
   ctx.restore();
 }
@@ -2570,6 +2631,10 @@ function getInterpolatedPosition(pid){
   return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
 }
 
+function drawWatchers(n, x, y){
+  icon('eye', x-7, y, 14, UI.ink);
+  txt(String(n), x+4, y, { s:12, w:600 });
+}
 function drawRemotePlayers(){
   Object.keys(net.players).forEach(pid => {
     if (pid === net.myId) return;
@@ -2580,10 +2645,8 @@ function drawRemotePlayers(){
     // Sorot target yang sedang disaksikan agar terlihat jelas di tengah keramaian.
     if (raceState.spectating && raceState.spectateTarget === pid){
       ctx.save();
-      ctx.strokeStyle = 'rgba(103,232,249,0.85)';
+      ctx.strokeStyle = 'rgba(237,237,240,0.9)';
       ctx.lineWidth = 3;
-      ctx.shadowColor = 'rgba(103,232,249,0.6)';
-      ctx.shadowBlur = 12;
       ctx.beginPath();
       ctx.arc(ip.x, ip.y - camY, 34, 0, 6.283);
       ctx.stroke();
@@ -2591,21 +2654,11 @@ function drawRemotePlayers(){
       ctx.restore();
     }
     ctx.save();
-    ctx.font = 'bold 11px Fredoka, system-ui, -apple-system, sans-serif';
+    ctx.font = uiFont(12, 500);
     ctx.textAlign = 'center';
     const label = clipName(p.name, NAME_MAX);
 const specCount = spectatorCountFor(pid);
-if (specCount > 0){
-  ctx.save();
-  ctx.font = 'bold 11px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#67e8f9';
-  ctx.shadowColor = 'rgba(103,232,249,.6)'; ctx.shadowBlur = 6;
-  ctx.fillText('👁 ' + specCount, ip.x, ip.y - camY - 52);
-  ctx.shadowBlur = 0;
-  ctx.restore();
-}
+if (specCount > 0) drawWatchers(specCount, ip.x, ip.y - camY - 60);
     const tw = ctx.measureText(label).width;
     const ty = ip.y - camY - 40;
     ctx.fillStyle = 'rgba(7,9,24,0.72)';
@@ -2620,22 +2673,11 @@ if (specCount > 0){
 function drawPauseButton(){
   const b = PAUSE_BTN;
   ctx.save();
-  ctx.globalAlpha = 0.72;
-  ctx.fillStyle = '#0B1020'; roundRect(b.x,b.y,b.w,b.h,12); ctx.fill();
-  ctx.globalAlpha = 0.95;
-  ctx.strokeStyle = 'rgba(255,247,224,0.5)'; ctx.lineWidth = 1.6;
-  roundRect(b.x,b.y,b.w,b.h,12); ctx.stroke();
-  ctx.fillStyle = '#FFF7E0';
-  if (paused && net.mode === 'solo'){
-    ctx.beginPath();
-    ctx.moveTo(b.x+16, b.y+11);
-    ctx.lineTo(b.x+16, b.y+33);
-    ctx.lineTo(b.x+31, b.y+22);
-    ctx.closePath(); ctx.fill();
-  } else {
-    ctx.fillRect(b.x+14, b.y+12, 5, 20);
-    ctx.fillRect(b.x+25, b.y+12, 5, 20);
-  }
+  ctx.fillStyle = UI.hud; roundRect(b.x,b.y,b.w,b.h,b.h/2); ctx.fill();
+  if (hot(b)){ ctx.strokeStyle = UI.lineStrong; ctx.lineWidth = 1; roundRect(b.x+0.5,b.y+0.5,b.w-1,b.h-1,b.h/2); ctx.stroke(); }
+  ctx.fillStyle = UI.ink;
+  roundRect(b.x+16, b.y+14, 4, 16, 1); ctx.fill();
+  roundRect(b.x+24, b.y+14, 4, 16, 1); ctx.fill();
   ctx.restore();
 }
 
@@ -2657,145 +2699,64 @@ function togglePause(){
 }
 
 function drawPauseOverlay(){
-  ctx.save();
-  ctx.fillStyle = 'rgba(7,9,22,0.82)';
-  ctx.fillRect(0,0,W,H);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '700 44px Fredoka, system-ui, sans-serif';
-  ctx.fillStyle = '#FFD02E';
-  ctx.fillText('PAUSE', W/2, H/2 - 82);
-  ctx.font = '500 14px Fredoka, system-ui, sans-serif';
-  ctx.fillStyle = 'rgba(255,247,224,0.85)';
-  ctx.fillText('Blobby istirahat dulu. Pilih mau lanjut atau keluar.', W/2, H/2 - 44);
-  ctx.font = '500 11px Fredoka, system-ui, sans-serif';
-  ctx.fillStyle = 'rgba(255,247,224,0.55)';
-  ctx.fillText('Tips: tekan P atau Esc untuk lanjut cepat', W/2, H/2 - 20);
-  ctx.restore();
-
-  drawBigBtn(PAUSE_RESUME, '▶ Lanjutkan', true, 18);
-  drawBigBtn(PAUSE_MENU, '⌂ Menu Utama', false, 15);
+  ctx.fillStyle = 'rgba(10,10,11,0.84)'; ctx.fillRect(-40,-40,W+80,H+80);
+  screenTitle('Dijeda', skyLayerName(-camY) + ', skor ' + num(score));
+  if (!isTouch) txt('P atau Esc untuk lanjut', PAD, 592, { s:13, c:UI.ink3 });
+  drawBigBtn(PAUSE_RESUME, 'Lanjutkan', true);
+  drawBigBtn(PAUSE_MENU, 'Menu', false);
 }
 
+function hudPill(x, y, w, h){ ctx.fillStyle = UI.hud; roundRect(x, y, w, h, h/2); ctx.fill(); }
+
 function drawRaceHUD(){
+  const multi = net.mode !== 'solo';
+  // Skor + lapisan langit. Nama lapisan menjelaskan latar yang sedang dilewati.
   ctx.save();
-  ctx.textBaseline='middle';
-  ctx.font = 'bold 9px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.textAlign='left';
-  ctx.fillStyle='rgba(255,247,224,0.6)';
-  ctx.fillText('SKOR', 15, 14);
-  ctx.font = 'bold 23px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle='rgba(4,5,16,0.55)';
-  ctx.fillText(score, 17, 35);
-  ctx.fillStyle='#FFF7E0';
-  ctx.fillText(score, 15, 33);
+  ctx.font = uiFont(24, 600); const sw = ctx.measureText(num(score)).width;
+  const layer = skyLayerName(-camY);
+  ctx.font = uiFont(12, 400); const lw = ctx.measureText(layer).width;
+  ctx.restore();
+  ctx.fillStyle = UI.hud; roundRect(12, 12, Math.max(sw, lw) + 28, 52, 14); ctx.fill();
+  txt(num(score), 26, 31, { s:24, w:600, ls:-0.5 });
+  txt(layer, 26, 52, { s:12, c:UI.ink2 });
 
-  if (net.mode === 'solo') drawPauseButton();
+  if (!multi) drawPauseButton();
 
-  const pw=104, ph=36, px=W-pw-14, py=15;
-  ctx.fillStyle='rgba(7,9,24,0.62)';
-  roundRect(px,py,pw,ph,18); ctx.fill();
-  ctx.strokeStyle='rgba(255,210,46,0.35)'; ctx.lineWidth=1.5;
-  roundRect(px,py,pw,ph,18); ctx.stroke();
-  drawJelly(px+22, py+ph/2, 0.66, 0, 4);
-  ctx.textAlign='left';
-  ctx.font='bold 9px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle='rgba(255,247,224,0.6)';
-  ctx.fillText('MEGA', px+40, py+11);
-  ctx.font='bold 16px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = coinCount === COINS_NEEDED-1 ? '#FFD02E' : '#FFF7E0';
-  ctx.fillText(coinCount+'/'+COINS_NEEDED, px+40, py+25);
-
+  const pw = 88, px = W-pw-12;
+  hudPill(px, 12, pw, 36);
   if (powerTimer > 0){
-    const frac = powerTimer/POWER_DURATION;
-    const bw=W-130, bh=13, bx=(W-bw)/2, by=62;
-    ctx.fillStyle='rgba(7,9,24,0.6)';
-    roundRect(bx,by,bw,bh,6.5); ctx.fill();
-    const pg = ctx.createLinearGradient(bx,0,bx+bw,0);
-    pg.addColorStop(0,'#FFF3C4'); pg.addColorStop(0.5,'#FFD02E'); pg.addColorStop(1,'#FF6B3D');
-    ctx.fillStyle=pg;
-    roundRect(bx,by,Math.max(2,bw*frac),bh,6.5); ctx.fill();
-    ctx.textAlign='center';
-    ctx.font='bold 13px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.fillStyle='#FFF7E0';
-    ctx.fillText('⚡ MEGA Blobby ⚡  '+powerTimer.toFixed(1)+'s', W/2, by-11);
+    txt('MEGA', px+14, 30, { s:13, w:600, c:UI.accent });
+    txt(String(Math.ceil(powerTimer)), W-26, 30, { s:13, w:500, a:'right', f:'Geist Mono' });
+    ctx.fillStyle = UI.hud; roundRect(px, 54, pw, 4, 2); ctx.fill();
+    ctx.fillStyle = UI.accent; roundRect(px, 54, Math.max(4, pw*powerTimer/POWER_DURATION), 4, 2); ctx.fill();
+  } else {
+    drawJelly(px+20, 30, 0.6, 0, 1);
+    txt(coinCount + '/' + COINS_NEEDED, W-26, 30, { s:14, w:500, a:'right', f:'Geist Mono', c: coinCount === COINS_NEEDED-1 ? UI.accent : UI.ink });
   }
 
-  if (net.mode !== 'solo'){
+  if (multi){
     const remain = Math.max(0, Math.ceil(raceState.timeLeft));
-    const timerLabel = '⏱ ' + remain + 's';
-    ctx.font = 'bold 14px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.textAlign = 'left';
-    // Pill gelap supaya timer tetap terbaca saat platform lewat di belakangnya.
-    const timerW = ctx.measureText(timerLabel).width;
-    ctx.fillStyle = 'rgba(7,9,24,0.62)';
-    roundRect(10, 48, timerW + 12, 22, 11); ctx.fill();
-    ctx.fillStyle = remain <= 10 ? '#FF6B6B' : '#FFF7E0';
-    ctx.fillText(timerLabel, 15, 62);
+    hudPill(W/2-32, 12, 64, 36);
+    txt(remain + ' dtk', W/2, 30, { s:14, w:500, a:'center', c: remain <= 10 ? UI.danger : UI.ink });
 
     const lb = Object.keys(net.players).map(pid => ({
-      id: pid,
-      name: clipName(net.players[pid].name, NAME_MAX),
-      nameColor: net.players[pid].nameColor,
-      score: net.players[pid].score,
-      alive: net.players[pid].alive,
-      isMe: pid === net.myId
-    })).sort((a,b) => {
-      if (a.alive !== b.alive) return b.alive - a.alive;
-      return b.score - a.score;
-    });
-
-    // REK 1 (Hallmark grid): leaderboard ke kolom kiri di bawah timer,
-    // margin 10px sejajar tepi kiri, sejajar kolom skor — jauh dari jempol kanan.
-    const lbY = 72, rowH = 20, lbW = 160, lbX = 10;
-    ctx.fillStyle = 'rgba(7,9,24,0.66)';
-    roundRect(lbX, lbY, lbW, rowH * lb.length + 10, 8); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,210,46,0.22)';
-    ctx.lineWidth = 1;
-    roundRect(lbX, lbY, lbW, rowH * lb.length + 10, 8); ctx.stroke();
-
+      name: clipName(net.players[pid].name, NAME_MAX), nameColor: net.players[pid].nameColor,
+      score: net.players[pid].score, alive: net.players[pid].alive, isMe: pid === net.myId
+    })).sort((a,b) => (a.alive !== b.alive) ? b.alive - a.alive : b.score - a.score);
+    const rowH = 22, lbW = 156;
+    ctx.fillStyle = UI.hud; roundRect(12, 72, lbW, rowH*lb.length + 12, 12); ctx.fill();
     lb.forEach((p, i) => {
-      const y = lbY + 8 + i * rowH + rowH/2;
-      ctx.font = (p.isMe ? 'bold ' : '') + '12px Fredoka, system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = p.alive ? nameColorOf(p) : 'rgba(255,255,255,0.4)';
-      const medal = i === 0 ? '🥇 ' : i === 1 ? '🥈 ' : i === 2 ? '🥉 ' : (i+1) + '. ';
-      ctx.fillText(medal + p.name, lbX + 8, y);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = p.alive ? '#FFF7E0' : 'rgba(255,255,255,0.5)';
-      ctx.fillText(p.alive ? String(p.score) : '💀', lbX + lbW - 8, y);
+      const y = 78 + i*rowH + rowH/2;
+      txt(String(i+1), 24, y, { s:12, c:UI.ink3, f:'Geist Mono' });
+      txt(p.name, 40, y, { s:12, w: p.isMe ? 600 : 400, c: p.alive ? nameColorOf(p) : UI.ink3 });
+      txt(p.alive ? num(p.score) : 'jatuh', 12+lbW-12, y, { s:12, a:'right', c: p.alive ? UI.ink : UI.ink3 });
     });
-
-    if (raceState.timeLeft <= 5 && raceState.phase === 'playing'){
-      ctx.save();
-      ctx.globalAlpha = 0.85 + Math.sin(performance.now()*0.02)*0.15;
-      ctx.font = 'bold 80px Fredoka, system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#FF4D4D';
-      ctx.strokeStyle = '#000';
-      ctx.lineWidth = 6;
-      ctx.strokeText(Math.ceil(raceState.timeLeft), W/2, H/2);
-      ctx.fillText(Math.ceil(raceState.timeLeft), W/2, H/2);
-      ctx.restore();
-    }
+    if (raceState.timeLeft <= 5 && raceState.phase === 'playing') drawBigCount(Math.ceil(raceState.timeLeft), UI.danger);
   }
-
   if (raceState.phase === 'countdown'){
     const t = raceState.startAt - performance.now();
-    if (t > 0){
-      const sec = Math.ceil(t / 1000);
-      ctx.save();
-      ctx.font = 'bold 100px Fredoka, system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#FFD02E';
-      ctx.strokeStyle = '#000';
-      ctx.lineWidth = 8;
-      ctx.strokeText(sec, W/2, H/2);
-      ctx.fillText(sec, W/2, H/2);
-      ctx.restore();
-    }
+    if (t > 0) drawBigCount(Math.ceil(t/1000), UI.ink);
   }
-  ctx.restore();
 }
 
 function drawGameButtons(){
@@ -2808,93 +2769,83 @@ function drawSpectateButtons(){
   drawButton(BTN_LX, BTN_Y, 'left',  pressedAge < 180 && lastDir < 0);
   drawButton(BTN_RX, BTN_Y, 'right', pressedAge < 180 && lastDir > 0);
 }
+function drawBigCount(n, color){
+  ctx.save();
+  ctx.font = uiFont(112, 600); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(10,10,11,0.6)';
+  ctx.strokeText(n, W/2, H*0.42);
+  ctx.fillStyle = color; ctx.fillText(n, W/2, H*0.42);
+  ctx.restore();
+}
+
 function drawButton(cx,cy,side,pressed){
   ctx.save();
-  ctx.globalAlpha = pressed ? 0.98 : (isTouch ? 0.72 : 0.6);
-  if (pressed){ ctx.shadowColor='#FFD02E'; ctx.shadowBlur=26; }
-  const grad = ctx.createRadialGradient(cx,cy-6,4,cx,cy,BTN_R);
-  if (pressed){ grad.addColorStop(0,'#FFF3C4'); grad.addColorStop(1,'#D97A06'); }
-  else { grad.addColorStop(0,'rgba(255,247,224,0.32)'); grad.addColorStop(1,'rgba(38,48,92,0.88)'); }
-  ctx.fillStyle=grad;
+  ctx.fillStyle = pressed ? UI.ink : 'rgba(10,10,11,0.56)';
   ctx.beginPath(); ctx.arc(cx,cy,BTN_R,0,6.283); ctx.fill();
-  ctx.shadowBlur=0;
-  ctx.strokeStyle = pressed ? '#FFE27A' : 'rgba(255,247,224,0.65)';
-  ctx.lineWidth=2.2;
-  ctx.beginPath(); ctx.arc(cx,cy,BTN_R,0,6.283); ctx.stroke();
-  ctx.fillStyle = pressed ? '#2A1500' : '#FFF7E0';
-  const sc = BTN_R/42;
-  ctx.beginPath();
-  if (side === 'left'){
-    ctx.moveTo(cx-13*sc,cy); ctx.lineTo(cx+11*sc,cy-15*sc); ctx.lineTo(cx+11*sc,cy+15*sc);
-  } else {
-    ctx.moveTo(cx+13*sc,cy); ctx.lineTo(cx-11*sc,cy-15*sc); ctx.lineTo(cx-11*sc,cy+15*sc);
-  }
-  ctx.closePath(); ctx.fill();
+  if (!pressed){ ctx.strokeStyle = 'rgba(237,237,240,0.32)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx,cy,BTN_R-0.5,0,6.283); ctx.stroke(); }
+  const s = BTN_R*0.24, d = side === 'left' ? 1 : -1;
+  ctx.strokeStyle = pressed ? UI.bg : UI.ink; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(cx+d*s*0.5, cy-s); ctx.lineTo(cx-d*s*0.5, cy); ctx.lineTo(cx+d*s*0.5, cy+s); ctx.stroke();
   ctx.restore();
 }
 
 function drawPowerText(){
   if (powerTextTimer <= 0) return;
-  const total = POWER_TEXT_DUR, t = powerTextTimer, elapsed = total - t;
-  let alpha = 1;
-  if (elapsed < 0.35) alpha = elapsed/0.35;
-  else if (t < 0.45) alpha = t/0.45;
-  alpha = clamp(alpha,0,1);
-  const sc = 1 + Math.max(0, 1-elapsed/0.5)*0.45;
+  const elapsed = POWER_TEXT_DUR - powerTextTimer;
+  const a = clamp(Math.min(elapsed/0.2, powerTextTimer/0.4), 0, 1);
   ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.translate(W/2, H*0.34); ctx.scale(sc,sc);
-  ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.font='bold 30px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.strokeStyle='rgba(0,0,0,0.6)'; ctx.lineWidth=6; ctx.lineJoin='round';
-  ctx.strokeText("it's Blobby's time", 0, 0);
-  ctx.shadowColor='rgba(255,208,46,0.95)'; ctx.shadowBlur=26;
-  const tg = ctx.createLinearGradient(0,-20,0,20);
-  tg.addColorStop(0,'#FFFFFF'); tg.addColorStop(0.5,'#FFD02E'); tg.addColorStop(1,'#FF6B3D');
-  ctx.fillStyle=tg;
-  ctx.fillText("it's Blobby's time", 0, 0);
+  ctx.globalAlpha = a;
+  ctx.font = uiFont(30, 600, 'Fredoka'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(10,10,11,0.7)';
+  const y = H*0.34 + (1-a)*8;
+  ctx.strokeText("it's Blobby's time", W/2, y);
+  ctx.fillStyle = UI.accent; ctx.fillText("it's Blobby's time", W/2, y);
   ctx.restore();
 }
 
-const MENU_SOLO = { x: W/2-120, y: 460, w: 240, h: 50 };
-const MENU_MP   = { x: W/2-120, y: 520, w: 240, h: 50 };
-// REK 3 (Hallmark grid): KARAKTER & SET sebaris, 115+10+115 = 240 sejajar tombol lain.
-const MENU_CHARACTER = { x: W/2-120, y: 578, w: 115, h: 44 };
-const MENU_SET  = { x: W/2+5, y: 578, w: 115, h: 44 };
-const MENU_HELP = { x: W-58, y: 14, w: 44, h: 44 };
-const MENU_DAILY = { x: 14, y: 14, w: 118, h: 44 };
-const DAILY_PLAY = { x: W/2-152, y: 540, w: 304, h: 48 };
-const DAILY_CLOSE = { x: W/2-70, y: 600, w: 140, h: 44 };
-// Target sentuh 44px: visual chip tetap ringkas, area tap lebih lega.
-const MENU_PROFILE = { x: W/2-100, y: 399, w: 200, h: 44 };
+// Semua layar memakai margin 32 dan baris aksi yang sama di bawah.
+const ACT_L = { x: PAD, y: 612, w: 132, h: 48 };
+const ACT_R = { x: PAD+140, y: 612, w: 196, h: 48 };
+const ACT_FULL = { x: PAD, y: 612, w: W-PAD*2, h: 48 };
+
+const MENU_SOLO = { x: PAD, y: 488, w: 164, h: 48 };
+const MENU_MP   = { x: PAD+172, y: 488, w: 164, h: 48 };
+const MENU_PROFILE = { x: PAD, y: 548, w: W-PAD*2, h: 44 };
+const MENU_CHARACTER = { x: PAD, y: 600, w: 164, h: 44 };
+const MENU_SET  = { x: PAD+172, y: 600, w: 164, h: 44 };
+const MENU_HELP = { x: W-20-44, y: 16, w: 44, h: 44 };
+const MENU_DAILY = { x: 20, y: 16, w: 124, h: 44 };
+const DAILY_PLAY = ACT_R;
+const DAILY_CLOSE = ACT_L;
 
 // Tutorial overlay (sekali di run pertama + tombol bantuan di menu).
-const TUT_START = { x: W/2-110, y: 520, w: 220, h: 50 };
-const TUT_CLOSE = { x: W-72, y: 112, w: 44, h: 44 };
+const TUT_START = ACT_FULL;
+const TUT_CLOSE = { x: W-20-44, y: 34, w: 44, h: 44 };
 
-const MPM_CREATE = { x: W/2-120, y: 340, w: 240, h: 56 };
-const MPM_JOIN   = { x: W/2-120, y: 410, w: 240, h: 56 };
-const MPM_BACK   = { x: W/2-120, y: 490, w: 240, h: 44 };
+const MPM_CREATE = { x: PAD, y: 488, w: W-PAD*2, h: 48 };
+const MPM_JOIN   = { x: PAD, y: 548, w: W-PAD*2, h: 48 };
+const MPM_BACK   = { x: PAD, y: 612, w: W-PAD*2, h: 44 };
 
-const JOIN_JOIN = { x: W/2-120, y: 460, w: 240, h: 50 };
-const JOIN_BACK = { x: W/2-120, y: 522, w: 240, h: 44 };
+// Dekat kolom kode supaya tidak tertutup keyboard HP.
+const JOIN_JOIN = { x: PAD+140, y: 432, w: 196, h: 48 };
+const JOIN_BACK = { x: PAD, y: 432, w: 132, h: 48 };
 
-// REK 4: MULAI RACE sticky bottom, Keluar di atasnya, daftar scroll di tengah.
-// REK 5: tombol salin kode room di samping kotak kode.
-const WAIT_START = { x: W/2-120, y: 626, w: 240, h: 56 };
-const WAIT_LEAVE = { x: W/2-120, y: 570, w: 240, h: 44 };
-const WAIT_COPY  = { x: W/2+104, y: 156, w: 44, h: 44 };
-const WAIT_CHAR  = { x: W/2-100, y: 232, w: 200, h: 30 };
+const WAIT_START = ACT_R;
+const WAIT_LEAVE = ACT_L;
+const WAIT_COPY  = { x: W-PAD-56, y: 106, w: 44, h: 44 };
+const WAIT_CHAR  = { x: PAD, y: 176, w: W-PAD*2, h: 44 };
+const WAIT_CHAT  = { x: W-PAD-72, y: 228, w: 72, h: 44 };
+const WAIT_LIST_TOP = 276, WAIT_LIST_BOT = 580, WAIT_ROW = 44;
 
-const SET_BACK = { x: W/2-90, y: 480, w: 180, h: 44 };
-const CHAR_BACK_R = { x: W/2-90, y: 590, w: 180, h: 44 };
+const SET_BACK = ACT_FULL;
+const CHAR_BACK_R = ACT_FULL;
 
-// Grid karakter: 3 kolom x 4 baris. Slot terakhir dipakai sebagai teaser fase 2.
+// Grid karakter: 3 kolom x 4 baris. Slot terakhir teaser.
 const CHAR_COLS = 3;
-const CHAR_CARD_W = 104;
-const CHAR_CARD_H = 70;
-const CHAR_GAP = 8;
-const CHAR_START_Y = 246;
+const CHAR_CARD_W = 106;
+const CHAR_CARD_H = 84;
+const CHAR_GAP = 9;
+const CHAR_START_Y = 212;
 function characterCardRect(i){
   const col = i % CHAR_COLS;
   const row = Math.floor(i / CHAR_COLS);
@@ -2904,102 +2855,43 @@ function characterCardRect(i){
   return { x, y, w: CHAR_CARD_W, h: CHAR_CARD_H };
 }
 
-const GO_RETRY = { x: W/2-120, y: 420, w: 240, h: 52 };
-const GO_MENU  = { x: W/2-120, y: 486, w: 240, h: 44 };
+const GO_RETRY = ACT_R;
+const GO_MENU  = ACT_L;
 
-// Overlay pause: tombol besar supaya tidak terasa seperti jebakan di HP.
-const PAUSE_RESUME = { x: W/2-110, y: H/2+34, w: 220, h: 52 };
-const PAUSE_MENU   = { x: W/2-110, y: H/2+100, w: 220, h: 44 };
+const PAUSE_RESUME = ACT_R;
+const PAUSE_MENU   = ACT_L;
 
-// Result scene buttons: Main Lagi (kembali ke waiting), Keluar Room
-// Diperlebar jarak: REPLAY y=540, LEAVE y=610 (gap 18px)
-const RESULT_REPLAY = { x: W/2-120, y: 540, w: 240, h: 52 };
-const RESULT_LEAVE  = { x: W/2-120, y: 610, w: 240, h: 44 };
+const RESULT_REPLAY = ACT_R;
+const RESULT_LEAVE  = ACT_L;
 
 // Profil pemain: input nama memakai overlay HTML supaya caret & seleksi native.
-const PROFILE_INPUT = { x: 70, y: 328, w: 260, h: 50 };
-const PROFILE_SAVE = { x: W/2-120, y: 508, w: 240, h: 52 };
-const PROFILE_CANCEL = { x: W/2-120, y: 572, w: 240, h: 44 };
-const PROFILE_COLOR_Y = 462;
+const PROFILE_INPUT = { x: PAD, y: 312, w: W-PAD*2, h: 48 };
+const PROFILE_SAVE = ACT_R;
+const PROFILE_CANCEL = ACT_L;
+const PROFILE_COLOR_Y = 464;
 function profileSwatchRect(i){
-  const gap = 40;
-  const cx = W/2 + (i - (NAME_COLORS.length-1)/2) * gap;
+  const cx = PAD + 18 + i * ((W-PAD*2-36) / (NAME_COLORS.length-1));
   return { x: cx-22, y: PROFILE_COLOR_Y-22, w: 44, h: 44 };
 }
 
 // REK 3: param fs opsional + auto-fit agar label muat di tombol sempit.
 // Semua pemanggil lama (3 argumen) tidak berubah perilaku.
 function drawBigBtn(r, label, primary, fs){
+  const h = hot(r), press = h && ptr.down;
   ctx.save();
-  const g = ctx.createLinearGradient(r.x, r.y, r.x, r.y+r.h);
+  if (press){ const cx = r.x+r.w/2, cy = r.y+r.h/2; ctx.translate(cx,cy); ctx.scale(0.98,0.98); ctx.translate(-cx,-cy); }
   if (primary){
-    g.addColorStop(0, '#FFE27A');
-    g.addColorStop(0.55, '#FFD02E');
-    g.addColorStop(1, '#E8930C');
-  } else {
-    g.addColorStop(0, 'rgba(255,247,224,0.14)');
-    g.addColorStop(1, 'rgba(255,247,224,0.06)');
-  }
-  ctx.fillStyle = g;
-  roundRect(r.x, r.y, r.w, r.h, r.h/2); ctx.fill();
-  ctx.strokeStyle = primary ? '#FFF3C4' : 'rgba(255,247,224,0.28)';
-  ctx.lineWidth = primary ? 2 : 1.6;
-  roundRect(r.x, r.y, r.w, r.h, r.h/2); ctx.stroke();
-  let fsize = fs || 18;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const setF = s => { ctx.font = '600 ' + s + 'px Fredoka, system-ui, sans-serif'; };
-  setF(fsize);
-  const maxW = r.w - 20;
-  let tw = ctx.measureText(label).width;
-  while (tw > maxW && fsize > 10){ fsize--; setF(fsize); tw = ctx.measureText(label).width; }
-  ctx.fillStyle = primary ? '#2A1500' : '#FFF7E0';
-  ctx.fillText(label, r.x+r.w/2, r.y+r.h/2+0.5);
+    ctx.fillStyle = h ? '#FFFFFF' : UI.ink;
+    roundRect(r.x, r.y, r.w, r.h, r.h/2); ctx.fill();
+  } else surface(r, r.h/2, true);
+  txt(label, r.x+r.w/2, r.y+r.h/2+0.5, { s: fs || 15, w:500, a:'center', c: primary ? UI.bg : UI.ink, max: r.w-24 });
   ctx.restore();
 }
 
 /* ---------- Profil: ikon & interaksi ---------- */
-function drawPencilIcon(cx, cy, size, color){
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(-Math.PI/4);
-  const w = size*0.36, h = size*0.78;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = Math.max(1.2, size*0.13);
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-w/2, -h/2);
-  ctx.lineTo(w/2, -h/2);
-  ctx.lineTo(w/2, h*0.12);
-  ctx.lineTo(0, h/2);
-  ctx.lineTo(-w/2, h*0.12);
-  ctx.closePath();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-w/2, -h*0.08);
-  ctx.lineTo(w/2, -h*0.08);
-  ctx.stroke();
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(-w/2, h*0.12);
-  ctx.lineTo(0, h/2);
-  ctx.lineTo(w/2, h*0.12);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-}
+function drawPencilIcon(cx, cy, size, color){ icon('pencil', cx, cy, size, color); }
 
-function drawCheckIcon(cx, cy, size, color){
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = Math.max(1.8, size*0.18);
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(cx-size*0.36, cy+size*0.02);
-  ctx.lineTo(cx-size*0.08, cy+size*0.30);
-  ctx.lineTo(cx+size*0.42, cy-size*0.28);
-  ctx.stroke();
-  ctx.restore();
-}
+function drawCheckIcon(cx, cy, size, color){ icon('check', cx, cy, size, color); }
 
 function updateNameInputAppearance(){
   nameInput.style.color = colorDraft;
@@ -3107,7 +2999,7 @@ function chooseCharacter(id){
     syncSkinToNet();
     sfxUnlock();
     haptic([20,30,20,30,40]);
-    if (typeof showToast === 'function') showToast('Berhasil beli & pakai ' + sk.name + ' ✓');
+    if (typeof showToast === 'function') showToast('Berhasil beli & pakai ' + sk.name);
     // Animasi unlock singkat (radial highlight + putaran preview).
     skinUnlockAnim = { id: sk.id, until: performance.now() + 220 };
     return true;
@@ -3158,295 +3050,130 @@ function cancelProfile(){
    MENU — dengan orbit 3D untuk jelly
    ============================================================ */
 function drawMenuDailyTab(){
-  const b = MENU_DAILY;
-  const ds = dailyChallengeState();
-  ctx.save();
-  const g = ctx.createLinearGradient(b.x, b.y, b.x+b.w, b.y+b.h);
-  g.addColorStop(0, 'rgba(255,208,46,0.16)');
-  g.addColorStop(1, 'rgba(103,232,249,0.10)');
-  ctx.fillStyle = g;
-  roundRect(b.x, b.y, b.w, b.h, 14); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,224,102,0.55)'; ctx.lineWidth = 1.2;
-  roundRect(b.x, b.y, b.w, b.h, 14); ctx.stroke();
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.font = 'bold 16px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = '#FFD02E';
-  ctx.fillText('🔥', b.x + 14, b.y + b.h/2);
-  ctx.fillStyle = '#FFF7E0';
-  ctx.font = 'bold 12px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillText('DAILY', b.x + 38, b.y + 16);
-  ctx.fillStyle = 'rgba(255,247,224,0.68)';
-  ctx.font = 'bold 10px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillText(ds.streak + '/10 hari', b.x + 38, b.y + 31);
-  ctx.restore();
+  const b = MENU_DAILY, ds = dailyChallengeState();
+  surface(b, b.h/2, true);
+  txt('Harian', b.x+18, b.y+b.h/2, { s:14, w:500 });
+  txt(ds.streak + '/10', b.x+b.w-18, b.y+b.h/2, { s:13, c: ds.qualifiedToday ? UI.ok : UI.ink2, a:'right', f:'Geist Mono' });
 }
 
 function drawDailyPanel(){
   const ds = dailyChallengeState();
-  ctx.save();
-  ctx.fillStyle = 'rgba(4,5,16,0.80)';
-  ctx.fillRect(0,0,W,H);
-  const x = 24, y = 72, w = W-48, h = 590;
-  const g = ctx.createLinearGradient(x, y, x+w, y+h);
-  g.addColorStop(0, 'rgba(16,20,44,0.98)');
-  g.addColorStop(1, 'rgba(8,12,30,0.98)');
-  ctx.fillStyle = g;
-  roundRect(x, y, w, h, 22); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,224,102,0.35)'; ctx.lineWidth = 1.2;
-  roundRect(x, y, w, h, 22); ctx.stroke();
+  screenBg();
+  screenTitle('Tantangan harian', 'Capai skor ' + num(DAILY_TARGET) + ' dalam satu run, solo atau race');
 
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = 'bold 24px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = '#FFD02E';
-  ctx.fillText('🔥 DAILY CHALLENGE', W/2, 112);
-  ctx.font = 'bold 13px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,247,224,0.76)';
-  ctx.fillText('Capai skor ' + DAILY_TARGET.toLocaleString('id-ID') + ' dalam satu run: +' + DAILY_REWARD + ' koin.', W/2, 146);
-  ctx.fillText('Lakukan 10 hari berturut-turut untuk bonus.', W/2, 168);
-
-  ctx.font = 'bold 12px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,247,224,0.55)';
-  ctx.fillText('STREAK', W/2, 210);
-  const dotY = 242, dotGap = 29, startX = W/2 - (9*dotGap)/2;
-  for (let i=0; i<10; i++){
-    const filled = i < ds.streak;
-    const cx = startX + i*dotGap;
-    ctx.beginPath(); ctx.arc(cx, dotY, 8, 0, 6.283);
-    ctx.fillStyle = filled ? '#FFD02E' : 'rgba(255,247,224,0.12)';
-    ctx.fill();
-    ctx.strokeStyle = filled ? 'rgba(255,224,102,0.9)' : 'rgba(255,247,224,0.18)';
-    ctx.lineWidth = 1; ctx.stroke();
+  txt(String(ds.streak), PAD, 196, { s:88, w:500 });
+  txt('dari 10 hari berturut-turut', PAD, 256, { c:UI.ink2 });
+  const gap = 4, cw = (W-PAD*2 - gap*9)/10;
+  for (let i=0;i<10;i++){
+    ctx.fillStyle = i < ds.streak ? UI.accent : UI.raised;
+    roundRect(PAD + i*(cw+gap), 284, cw, 8, 4); ctx.fill();
   }
-  ctx.font = 'bold 12px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = ds.qualifiedToday ? '#4ADE80' : 'rgba(255,247,224,0.65)';
-  ctx.fillText(ds.qualifiedToday ? '✓ Hari ini sudah memenuhi target' : 'Hari ini belum memenuhi target', W/2, 282);
+  const rows = [
+    ['Hari ini', ds.qualifiedToday ? 'Tercapai' : 'Belum tercapai', ds.qualifiedToday ? UI.ok : UI.ink],
+    ['Hadiah tiap hari', '+' + DAILY_REWARD + ' koin', UI.ink],
+    ['Hadiah hari ke-10', ds.claimed ? 'Sudah diambil' : '+' + num(1500) + ' koin', ds.claimed ? UI.ink2 : UI.ink]
+  ];
+  rows.forEach((r,i) => {
+    const y = 332 + i*48;
+    hairline(y);
+    txt(r[0], PAD, y+24, { c:UI.ink2 });
+    txt(r[1], W-PAD, y+24, { w:500, c:r[2], a:'right' });
+  });
+  hairline(332+144);
+  txt('Progres disimpan di perangkat ini', PAD, 500, { s:13, c:UI.ink3 });
+  drawBigBtn(DAILY_PLAY, ds.qualifiedToday ? 'Main lagi' : 'Main sekarang', true);
+  drawBigBtn(DAILY_CLOSE, 'Tutup', false);
+}
 
-  ctx.fillStyle = 'rgba(103,232,249,0.10)';
-  roundRect(x+22, 306, w-44, 88, 14); ctx.fill();
-  ctx.strokeStyle = 'rgba(103,232,249,0.28)'; ctx.lineWidth = 1;
-  roundRect(x+22, 306, w-44, 88, 14); ctx.stroke();
-  ctx.font = 'bold 12px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,247,224,0.62)';
-  ctx.fillText(ds.claimed ? 'REWARD SUDAH DIKLAIM' : 'REWARD 10 HARI', W/2, 330);
-  ctx.font = 'bold 23px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = ds.claimed ? 'rgba(74,222,128,0.85)' : '#FFD02E';
-  ctx.fillText(ds.claimed ? '+1500 koin ✓' : '+1500 koin', W/2, 360);
-  ctx.font = '11px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,247,224,0.55)';
-  ctx.fillText('Berlaku sekali saat streak mencapai 10 hari.', W/2, 383);
-
-  ctx.font = '11px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,247,224,0.50)';
-  ctx.fillText('Skor dihitung per run (Solo atau Multiplayer).', W/2, 430);
-  ctx.fillText('Reward disimpan di perangkat ini.', W/2, 448);
-
-  drawBigBtn(DAILY_PLAY, ds.qualifiedToday ? 'Main lagi untuk jaga streak' : 'Main sekarang', true, 15);
-  drawBigBtn(DAILY_CLOSE, 'Tutup', false, 13);
+// Latar menu: tepi Bumi yang disinari dari belakang. Satu-satunya cahaya di layar ini.
+const MENU_HORIZON = 352;
+function drawMenuBackdrop(){
+  screenBg();
+  drawStars(0.75);
+  const R = 640, cx = W/2, cy = MENU_HORIZON + R;
+  ctx.save();
+  const g = ctx.createRadialGradient(cx, cy, R-2, cx, cy, R+150);
+  g.addColorStop(0, 'rgba(196,222,255,0.62)');
+  g.addColorStop(0.12, 'rgba(120,170,235,0.30)');
+  g.addColorStop(0.45, 'rgba(70,110,180,0.10)');
+  g.addColorStop(1, 'rgba(70,110,180,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // Matahari di balik sisi kiri, jadi sisi kanan meredup.
+  const sh = ctx.createLinearGradient(W*0.35, 0, W, 0);
+  sh.addColorStop(0, 'rgba(10,10,11,0)'); sh.addColorStop(1, 'rgba(10,10,11,0.8)');
+  ctx.fillStyle = sh; ctx.fillRect(0, MENU_HORIZON-160, W, 260);
+  ctx.fillStyle = UI.bg;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.fill();
+  const rim = ctx.createLinearGradient(0, 0, W, 0);
+  rim.addColorStop(0, 'rgba(235,244,255,0.95)'); rim.addColorStop(0.5, 'rgba(200,222,255,0.7)'); rim.addColorStop(1, 'rgba(140,170,220,0.12)');
+  ctx.strokeStyle = rim; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI*1.3, Math.PI*1.7); ctx.stroke();
   ctx.restore();
 }
 
-function drawMenuScene(dt, backgroundOnly){
-  menuT += dt;
-  // Latar menu = Bumi + aurora (tengah zona EARTH 4500-6800 agar alpha penuh)
-  camY = -5650;
-  drawBackground(dt);
-  if (!backgroundOnly){
-    ctx.save();
-    ctx.textAlign='center';
-    ctx.font='bold 52px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.fillStyle='rgba(4,5,16,0.6)';
-    ctx.fillText('Blobby', W/2+3, 173);
-    const tg = ctx.createLinearGradient(0,110,0,175);
-    tg.addColorStop(0,'#FFFFFF'); tg.addColorStop(0.5,'#FFD02E'); tg.addColorStop(1,'#FF6B3D');
-    ctx.fillStyle=tg;
-    ctx.fillText('Blobby', W/2, 170);
-    ctx.font='bold 15px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.fillStyle='rgba(255,255,255,0.9)';
-    ctx.fillText('Jelly Jump — Solo & Multiplayer', W/2, 205);
-    ctx.restore();
+function drawMenuScene(dt){
+  menuT += dt || 0;
+  drawMenuBackdrop();
+  // Blobby memantul di horizon dengan lintasan yang sama seperti di dalam game.
+  const size = 92, u = REDUCED_MOTION ? 0 : (menuT/0.95) % 1;
+  const lift = 4*u*(1-u)*72;
+  const sq = REDUCED_MOTION ? 1 : 1 - 0.16*Math.max(0, 1 - Math.min(u, 1-u)/0.1);
+  drawCharacter(W/2, MENU_HORIZON - size*0.5*sq - lift, size, false, sq, 0, selectedSkin);
+
+  txt('Blobby', PAD, 412, { s:52, w:600, f:'Fredoka', ls:-1 });
+  txt('Panjat langit dari tanah sampai lubang hitam', PAD, 454, { s:15, c:UI.ink2 });
+  drawBigBtn(MENU_SOLO, 'Main solo', true);
+  drawBigBtn(MENU_MP, 'Multiplayer', false);
+  drawMenuProfileChip();
+  drawBigBtn(MENU_CHARACTER, 'Karakter', false, 14);
+  drawBigBtn(MENU_SET, 'Pengaturan', false, 14);
+  if (best > 0) txt('Skor solo terbaik ' + num(best), PAD, 672, { s:13, c:UI.ink3 });
+  if (!tutorialOpen){
+    drawMenuDailyTab(); drawMenuHelpButton();
+    const w = txt(num(totalCoins), MENU_HELP.x-16, 38, { s:14, w:500, a:'right' });
+    drawCoinIcon(MENU_HELP.x-16-w-14, 38, 6);
   }
-
-  const by = 330 + Math.sin(menuT*3)*14;
-  const sq = 1 + Math.sin(menuT*3)*0.05;
-
-  // ─── Hitung posisi 6 jelly dalam orbit 3D ───
-  const jellyOrbit = [];
-  for (let i=0; i<6; i++){
-    const a = menuT*0.7 + i*(Math.PI*2/6) + Math.sin(menuT*0.5 + i)*0.3;
-    const depth = Math.sin(a);   // -1 (belakang) → +1 (depan)
-    jellyOrbit.push({
-      x: W/2 + Math.cos(a)*118,
-      y: by + Math.sin(a)*42,
-      depth,
-      scale: 0.78 + (depth + 1) * 0.07,
-      alpha: 0.85 + (depth + 1) * 0.075,
-      colorIdx: i,
-      phase: i*2
-    });
-  }
-  // Urutkan dari belakang ke depan
-  jellyOrbit.sort((a,b) => a.depth - b.depth);
-
-  // ─── Layer 1: jelly di BELAKANG karakter ───
-  for (const j of jellyOrbit){
-    if (j.depth <= 0){
-      ctx.save();
-      ctx.globalAlpha = j.alpha;
-      drawJelly(j.x, j.y, j.scale, j.phase + performance.now()*0.001, j.colorIdx);
-      ctx.restore();
-    }
-  }
-
-  // ─── Layer 2: karakter Blobby ───
-  // Scene lain memakai menu sebagai latar (backgroundOnly). Jangan gambar
-  // karakter di sana supaya wajahnya tidak membayang di belakang form/overlay.
-  if (!backgroundOnly) drawCharacter(W/2, by, 74, false, sq, 0, selectedSkin);
-
-  // ─── Layer 3: jelly di DEPAN karakter ───
-  for (const j of jellyOrbit){
-    if (j.depth > 0){
-      ctx.save();
-      ctx.globalAlpha = j.alpha;
-      drawJelly(j.x, j.y, j.scale, j.phase + performance.now()*0.001, j.colorIdx);
-      ctx.restore();
-    }
-  }
-
-  if (!backgroundOnly){
-    ctx.save();
-    ctx.textAlign='center';
-    drawMenuProfileChip();
-    ctx.font='bold 12px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.fillStyle='rgba(255,224,102,0.95)';
-    ctx.fillText('💰 ' + totalCoins + ' koin', W/2, 449);
-    ctx.restore();
-
-    drawBigBtn(MENU_SOLO, '🎯 Solo', true);
-    drawBigBtn(MENU_MP, '🌐 Multiplayer', true);
-    drawBigBtn(MENU_CHARACTER, 'Karakter · ' + getSkin(selectedSkin).name, false, 14);
-    drawBigBtn(MENU_SET,  '⚙ Pengaturan', false, 15);
-
-    if (best > 0){
-      ctx.save();
-      ctx.font = 'bold 12px Fredoka, system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(255,255,255,0.7)';
-      ctx.fillText('🏆 Skor Terbaik Solo: ' + best, W/2, H - 20);
-      ctx.restore();
-    }
-  }
-  // Hanya tampil di menu utama, bukan saat menu dipakai sebagai latar scene lain.
-  if (!backgroundOnly && state === 'menu' && !tutorialOpen){ drawMenuDailyTab(); drawMenuHelpButton(); }
 }
 
 function drawMenuProfileChip(){
-  const label = clipName(myName, NAME_MAX);
-  ctx.save();
-  ctx.font = 'bold 12px Fredoka, system-ui, -apple-system, sans-serif';
-  const tw = ctx.measureText(label).width;
-  const iconSize = 12;
-  const gap = 7;
-  const av = 20;
-  const avGap = 6;
-  const contentW = av + avGap + tw + gap + iconSize;
-  const chipW = Math.max(116, contentW + 24);
-  const chipH = 28;
-  const chipX = W/2 - chipW/2;
-  const chipY = 405;
-  ctx.fillStyle = 'rgba(255,247,224,0.055)';
-  roundRect(chipX, chipY, chipW, chipH, 14); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,247,224,0.18)';
-  ctx.lineWidth = 1;
-  roundRect(chipX, chipY, chipW, chipH, 14); ctx.stroke();
-  const startX = chipX + (chipW - contentW)/2;
-  drawCharacterAvatar(startX + av/2, chipY + chipH/2, av, selectedSkin, { idle:true });
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = myNameColor;
-  ctx.fillText(label, startX + av + avGap, chipY + chipH/2 + 0.5);
-  drawPencilIcon(startX + av + avGap + tw + gap + iconSize/2, chipY + chipH/2, iconSize, 'rgba(255,208,46,0.9)');
-  ctx.restore();
+  const r = MENU_PROFILE;
+  surface(r, r.h/2, true);
+  drawCharacterAvatar(r.x+26, r.y+r.h/2, 24, selectedSkin, { idle:true });
+  txt(clipName(myName, NAME_MAX), r.x+50, r.y+r.h/2, { s:14, w:500, c:myNameColor });
+  txt('Ubah profil', r.x+r.w-44, r.y+r.h/2, { s:13, c:UI.ink3, a:'right' });
+  icon('pencil', r.x+r.w-26, r.y+r.h/2, 16, UI.ink2);
 }
 
 function drawMenuHelpButton(){
   const b = MENU_HELP;
-  ctx.save();
-  ctx.fillStyle = 'rgba(7,9,24,0.55)';
-  ctx.beginPath(); ctx.arc(b.x+b.w/2, b.y+b.h/2, b.w/2, 0, 6.283); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,247,224,0.45)'; ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.arc(b.x+b.w/2, b.y+b.h/2, b.w/2, 0, 6.283); ctx.stroke();
-  ctx.font = 'bold 20px Fredoka, system-ui, sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#FFF7E0';
-  ctx.fillText('?', b.x+b.w/2, b.y+b.h/2+1);
-  ctx.restore();
+  surface(b, b.h/2, true);
+  txt('?', b.x+b.w/2, b.y+b.h/2+0.5, { s:17, w:500, a:'center' });
 }
 
-function drawTutorialRow(icon, title, sub, y){
-  ctx.save();
-  ctx.beginPath(); ctx.arc(54, y, 15, 0, 6.283);
-  ctx.fillStyle = 'rgba(255,210,46,0.14)'; ctx.fill();
-  ctx.strokeStyle = 'rgba(255,210,46,0.38)'; ctx.lineWidth = 1.2; ctx.stroke();
-  ctx.font = '15px Fredoka, system-ui, sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#FFD02E';
-  ctx.fillText(icon, 54, y+1);
-  ctx.textAlign = 'left';
-  ctx.font = 'bold 13px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = '#FFF7E0';
-  ctx.fillText(title, 80, y-7);
-  ctx.font = '11px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,247,224,0.66)';
-  ctx.fillText(sub, 80, y+11);
-  ctx.restore();
+function drawTutorialRow(name, title, sub, y){
+  icon(name, PAD+10, y, 20, UI.ink2);
+  txt(title, PAD+40, y-10, { s:15, w:500 });
+  txt(sub, PAD+40, y+11, { s:13, c:UI.ink2 });
 }
 
 function drawTutorialOverlay(){
-  ctx.save();
-  ctx.fillStyle = 'rgba(7,9,22,0.92)';
-  ctx.fillRect(0,0,W,H);
-
-  const cx=26, cy=100, cw=W-52, ch=520;
-  const g = ctx.createLinearGradient(cx,cy,cx,cy+ch);
-  g.addColorStop(0,'rgba(31,42,78,0.98)');
-  g.addColorStop(1,'rgba(12,16,36,0.98)');
-  ctx.fillStyle=g;
-  roundRect(cx,cy,cw,ch,24); ctx.fill();
-  ctx.strokeStyle='rgba(255,210,46,0.42)'; ctx.lineWidth=1.6;
-  roundRect(cx,cy,cw,ch,24); ctx.stroke();
-
-  ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.font='bold 28px Fredoka, system-ui, sans-serif';
-  ctx.fillStyle='#FFD02E';
-  ctx.fillText('CARA MAIN', W/2, 146);
-  ctx.font='12px Fredoka, system-ui, sans-serif';
-  ctx.fillStyle='rgba(255,247,224,0.62)';
-  ctx.fillText('Kenali Blobby dulu, 20 detik saja.', W/2, 174);
-
-  drawTutorialRow('↕',  'Blobby memantul otomatis', 'dari platform ke platform.', 216);
-  drawTutorialRow('◀▶', 'Geser kiri / kanan',        'tahan tombol ◀ ▶ atau panah.', 264);
-  drawTutorialRow('⤒',  'Lompat ganda',              'ketuk 2× di HP, Space / W di PC.', 312);
-  drawTutorialRow('🪙', 'Kumpulkan 17 koin jelly',    'untuk berubah jadi MEGA.', 360);
-  drawTutorialRow('🏆', 'Skor dari ketinggian + koin', 'koin otomatis tersimpan.', 408);
-
-  ctx.font='11px Fredoka, system-ui, sans-serif';
-  ctx.fillStyle='rgba(168,255,205,0.82)';
-  ctx.fillText('Awas: jelly merah terus naik dari bawah. Jangan diam!', W/2, 462);
-  ctx.restore();
-
-  drawBigBtn(TUT_START, tutorialPendingSolo ? '▶ Siap, Main!' : 'Mengerti', true, 18);
-
-  const b = TUT_CLOSE;
-  ctx.save();
-  ctx.fillStyle = 'rgba(255,255,255,0.08)';
-  ctx.beginPath(); ctx.arc(b.x+b.w/2, b.y+b.h/2, b.w/2, 0, 6.283); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.arc(b.x+b.w/2, b.y+b.h/2, b.w/2, 0, 6.283); ctx.stroke();
-  ctx.font='bold 16px Fredoka, system-ui, sans-serif';
-  ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillStyle='#FFF7E0';
-  ctx.fillText('✕', b.x+b.w/2, b.y+b.h/2+1);
-  ctx.restore();
+  screenBg();
+  screenTitle('Cara main', 'Naik setinggi mungkin sebelum jelly merah menyusul');
+  const rows = [
+    ['bounce', 'Blobby memantul sendiri', 'Kamu cukup mengarahkan ke platform berikutnya'],
+    ['sides',  'Geser kiri dan kanan', isTouch ? 'Tahan tombol panah, atau geser jari di layar' : 'Tombol panah, A dan D, atau tahan mouse'],
+    ['up2',    'Lompat ganda', isTouch ? 'Ketuk dua kali saat di udara' : 'Spasi atau W saat di udara'],
+    ['zap',    'Kumpulkan 17 jelly', 'Blobby jadi MEGA dan melompat lebih tinggi'],
+    ['waves',  'Jelly merah terus naik', 'Tersentuh berarti kalah, jadi jangan diam'],
+    ['height', 'Skor dari ketinggian dan jelly', 'Jelly juga jadi koin untuk membeli karakter']
+  ];
+  rows.forEach((r,i) => {
+    const y = 160 + i*72;
+    if (i) hairline(y-36);
+    drawTutorialRow(r[0], r[1], r[2], y);
+  });
+  drawBigBtn(TUT_START, tutorialPendingSolo ? 'Mulai main' : 'Mengerti', true);
+  icon('x', TUT_CLOSE.x+22, TUT_CLOSE.y+22, 20, hot(TUT_CLOSE) ? UI.ink : UI.ink2);
 }
 
 function openTutorial(pendingSolo){
@@ -3468,149 +3195,71 @@ function requestSolo(){
 }
 
 function drawMPMenuScene(){
-  drawMenuScene(0, true);
-  ctx.save();
-  ctx.fillStyle = 'rgba(7,9,22,0.85)';
-  ctx.fillRect(0,0,W,H);
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 32px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  ctx.fillText('MULTIPLAYER', W/2+2, 222);
-  ctx.fillStyle = '#FFF7E0';
-  ctx.fillText('MULTIPLAYER', W/2, 220);
-  ctx.font = '14px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  ctx.fillText('Race bersama pemain lain', W/2, 258);
-  ctx.fillText('Siapa yang paling tinggi?', W/2, 280);
-  ctx.restore();
-
-  drawBigBtn(MPM_CREATE, '🏠 Buat Room', true);
-  drawBigBtn(MPM_JOIN,   '🔗 Gabung Room', true);
-  drawBigBtn(MPM_BACK,   '← Kembali', false);
+  screenBg();
+  screenTitle('Multiplayer', 'Race memanjat ' + RACE_TIME + ' detik di peta yang sama');
+  // Tiga pelompat di ketinggian berbeda: inti mode ini dalam satu gambar.
+  const trio = [['mochi', 88, 312], [selectedSkin, 200, 214], ['taro', 312, 362]];
+  trio.forEach(([skin, x, y]) => {
+    ctx.fillStyle = UI.raised; roundRect(x-44, y+36, 88, 12, 6); ctx.fill();
+    ctx.strokeStyle = UI.line; ctx.lineWidth = 1; roundRect(x-43.5, y+36.5, 87, 11, 6); ctx.stroke();
+    drawCharacter(x, y, 72, false, 1, 0, skin, null, { idle:true });
+  });
+  drawBigBtn(MPM_CREATE, 'Buat room', true);
+  drawBigBtn(MPM_JOIN,   'Gabung dengan kode', false);
+  const h = hot(MPM_BACK);
+  txt('Kembali', W/2, MPM_BACK.y+22, { s:15, w:500, a:'center', c: h ? UI.ink : UI.ink2 });
 }
 
 function drawJoinScene(){
-  drawMenuScene(0, true);
-  ctx.save();
-  ctx.fillStyle = 'rgba(7,9,22,0.92)';
-  ctx.fillRect(0,0,W,H);
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 30px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  ctx.fillText('GABUNG ROOM', W/2+2, 202);
-  ctx.fillStyle = '#FFF7E0';
-  ctx.fillText('GABUNG ROOM', W/2, 200);
-  ctx.font = '13px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  ctx.fillText('Masukkan kode 6 huruf dari host', W/2, 240);
-  ctx.fillText('Contoh: AB3XYZ', W/2, 260);
-
-  if (net.status){
-    ctx.font = 'bold 13px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#FF6B6B';
-    ctx.fillText(net.status, W/2, 380);
-  }
-  ctx.restore();
-
-  drawBigBtn(JOIN_JOIN, '🔗 Join', true);
-  drawBigBtn(JOIN_BACK, '← Kembali', false);
+  screenBg();
+  screenTitle('Gabung room', 'Masukkan 6 karakter kode dari host');
+  if (net.status) txt(net.status, PAD, 404, { s:13, c:UI.danger, max:W-PAD*2 });
+  drawBigBtn(JOIN_JOIN, 'Gabung', true);
+  drawBigBtn(JOIN_BACK, 'Kembali', false);
 }
 
 function drawDisabledBtn(r, label){
   ctx.save();
-  ctx.fillStyle = 'rgba(255,247,224,0.06)';
+  ctx.fillStyle = UI.surface;
   roundRect(r.x, r.y, r.w, r.h, r.h/2); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,247,224,0.12)';
-  ctx.lineWidth = 1.4;
-  roundRect(r.x, r.y, r.w, r.h, r.h/2); ctx.stroke();
-  ctx.font = '600 18px Fredoka, system-ui, sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(255,247,224,0.42)';
-  ctx.fillText(label, r.x+r.w/2, r.y+r.h/2+0.5);
   ctx.restore();
+  txt(label, r.x+r.w/2, r.y+r.h/2+0.5, { s:15, w:500, a:'center', c:UI.ink3 });
 }
 
 function drawProfileScene(){
-  drawMenuScene(0, true);
-  ctx.save();
-  ctx.fillStyle = 'rgba(7,9,22,0.9)';
-  ctx.fillRect(0,0,W,H);
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 30px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  ctx.fillText('PROFIL PEMAIN', W/2+2, 90);
-  ctx.fillStyle = '#FFF7E0';
-  ctx.fillText('PROFIL PEMAIN', W/2, 88);
-  ctx.font = '12px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,247,224,0.68)';
-  ctx.fillText('Nama, warna, dan karakter tampil saat race.', W/2, 116);
+  screenBg();
+  screenTitle('Profil', 'Terlihat oleh pemain lain saat race');
 
-  // Pratinjau nameplate seperti label di atas jelly saat race.
+  // Pratinjau persis seperti label di atas Blobby saat race.
   const cleanDraft = cleanName(nameDraft);
   const previewName = clipName(cleanDraft || 'Nama kamu', NAME_MAX);
-  const previewColor = cleanDraft ? colorDraft : 'rgba(255,247,224,0.55)';
-  ctx.font = 'bold 16px Fredoka, system-ui, -apple-system, sans-serif';
-  const tagW = Math.max(104, ctx.measureText(previewName).width + 28);
-  const tagH = 34, tagY = 148;
-  ctx.fillStyle = 'rgba(8,11,26,0.84)';
-  roundRect(W/2-tagW/2, tagY, tagW, tagH, tagH/2); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,247,224,0.14)';
-  ctx.lineWidth = 1;
-  roundRect(W/2-tagW/2, tagY, tagW, tagH, tagH/2); ctx.stroke();
-  ctx.fillStyle = previewColor;
-  ctx.textBaseline = 'middle';
-  ctx.fillText(previewName, W/2, tagY+tagH/2+1);
+  ctx.save(); ctx.font = uiFont(14, 500);
+  const tagW = ctx.measureText(previewName).width + 24; ctx.restore();
+  ctx.fillStyle = UI.raised; roundRect(W/2-tagW/2, 124, tagW, 28, 14); ctx.fill();
+  txt(previewName, W/2, 138, { w:500, a:'center', c: cleanDraft ? colorDraft : UI.ink3 });
+  drawCharacter(W/2, 208, 84, false, 1, 0, selectedSkin, null, { idle:true });
 
-  // Shadow + karakter: satu-satunya elevasi di scene ini.
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.beginPath();
-  ctx.ellipse(W/2, 286, 42, 9, 0, 0, 6.283);
-  ctx.fill();
-  drawCharacter(W/2, 240, 74, false, 1, 0, selectedSkin, null, { idle:true });
+  txt('Nama', PAD, 296, { w:500 });
+  txt(Array.from(nameDraft).length + '/' + NAME_MAX, W-PAD, 296, { s:13, c:UI.ink3, a:'right', f:'Geist Mono' });
+  txt(nameError || '2 sampai 10 karakter, tanpa emoji', PAD, 380, { s:13, c: nameError ? UI.danger : UI.ink3 });
 
-  // Form nama.
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-  ctx.font = 'bold 12px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = '#FFF7E0';
-  ctx.fillText('Nama tampilan', 70, 316);
-  ctx.textAlign = 'right';
-  ctx.font = '11px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,247,224,0.55)';
-  ctx.fillText(Array.from(nameDraft).length + '/' + NAME_MAX, 330, 316);
-
-  ctx.textAlign = 'left';
-  ctx.font = '11px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = nameError ? '#FF9E9E' : 'rgba(255,247,224,0.55)';
-  ctx.fillText(nameError || '2–10 karakter. Tanpa emoji.', 70, 398);
-
-  // Warna nama.
   const selectedColor = NAME_COLORS.find(c => c.hex === colorDraft) || NAME_COLORS[0];
-  ctx.font = 'bold 12px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = '#FFF7E0';
-  ctx.fillText('Warna nama', 70, 430);
-  ctx.textAlign = 'right';
-  ctx.font = '11px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,247,224,0.55)';
-  ctx.fillText(selectedColor.label, 330, 430);
-
+  txt('Warna nama', PAD, 424, { w:500 });
+  txt(selectedColor.label, W-PAD, 424, { s:13, c:UI.ink3, a:'right' });
   NAME_COLORS.forEach((c, i) => {
     const rect = profileSwatchRect(i);
     const cx = rect.x + rect.w/2, cy = rect.y + rect.h/2;
     const selected = c.hex === colorDraft;
-    if (selected){
-      ctx.strokeStyle = 'rgba(255,247,224,0.9)';
-      ctx.lineWidth = 1.8;
+    if (selected || hot(rect)){
+      ctx.strokeStyle = selected ? UI.ink : UI.lineStrong; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(cx, cy, 18, 0, 6.283); ctx.stroke();
     }
     ctx.fillStyle = c.hex;
     ctx.beginPath(); ctx.arc(cx, cy, 14, 0, 6.283); ctx.fill();
-    if (selected) drawCheckIcon(cx, cy, 14, '#0B1020');
+    if (selected) icon('check', cx, cy, 16, UI.bg);
   });
-  ctx.restore();
 
-  const v = validateName(nameDraft);
-  if (v.ok) drawBigBtn(PROFILE_SAVE, 'Simpan', true);
+  if (validateName(nameDraft).ok) drawBigBtn(PROFILE_SAVE, 'Simpan', true);
   else drawDisabledBtn(PROFILE_SAVE, 'Simpan');
   drawBigBtn(PROFILE_CANCEL, 'Batal', false);
 }
@@ -3640,447 +3289,166 @@ function copyRoomCode(){
 }
 function drawWaitingCharacterChip(){
   const r = WAIT_CHAR;
-  ctx.save();
-  ctx.fillStyle = 'rgba(255,247,224,0.055)';
-  roundRect(r.x, r.y, r.w, r.h, r.h/2); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,247,224,0.18)';
-  ctx.lineWidth = 1;
-  roundRect(r.x, r.y, r.w, r.h, r.h/2); ctx.stroke();
-  drawCharacterAvatar(r.x+17, r.y+r.h/2, 20, selectedSkin, { idle:true });
-  ctx.font = 'bold 11px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#FFF7E0';
-  ctx.fillText('Karakter · ' + getSkin(selectedSkin).name, r.x+34, r.y+r.h/2+0.5);
-  drawPencilIcon(r.x+r.w-16, r.y+r.h/2, 12, 'rgba(255,208,46,0.9)');
-  ctx.save();
-  ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.font="bold 12px Fredoka, system-ui, -apple-system, sans-serif";
-  ctx.fillStyle="rgba(255,255,255,0.55)";
-  const _ds = dailyChallengeState().streak;
-  ctx.fillText("Tekan T untuk chat   •   Daily Challenge: " + _ds + "/10 hari (skor " + DAILY_TARGET + "+)", W/2, H-24);
-  ctx.restore();
-  ctx.restore();
+  surface(r, 12, true);
+  drawCharacterAvatar(r.x+26, r.y+r.h/2, 24, selectedSkin, { idle:true });
+  txt('Karakter', r.x+50, r.y+r.h/2, { c:UI.ink2 });
+  txt(getSkin(selectedSkin).name, r.x+r.w-36, r.y+r.h/2, { w:500, a:'right' });
+  icon('right', r.x+r.w-20, r.y+r.h/2, 16, UI.ink3);
 }
 
 function drawChatBubbles(){
   if (!chatMessages.length) return;
   const now = performance.now();
-  const recent = chatMessages.filter(m => now - m.time < 9000);
-  if (!recent.length) return;
-  const baseY = H - 128;
-  ctx.save();
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.font = '12px Fredoka, system-ui, -apple-system, sans-serif';
-  recent.slice(-6).forEach((m,i) => {
+  const recent = chatMessages.filter(m => now - m.time < 9000).slice(-6);
+  // Pesan terbaru paling bawah, seperti chat pada umumnya.
+  recent.reverse().forEach((m,i) => {
     const age = (now - m.time) / 9000;
-    const a = Math.max(0, 1 - age*age);
-    ctx.globalAlpha = a;
-    const x = 14, y = baseY - i*26;
-    const text = m.name + ': ' + m.text;
-    const tw = Math.min(W - 40, ctx.measureText(text).width + 14);
-    ctx.fillStyle = 'rgba(7,9,24,0.78)';
-    roundRect(x, y-10, tw, 20, 10); ctx.fill();
-    ctx.fillStyle = normalizeNameColor(m.nameColor);
-    ctx.fillText(text, x+7, y);
+    const x = PAD, y = 580 - i*32;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - Math.pow(age, 4));
+    ctx.font = uiFont(13, 500);
+    const nameW = ctx.measureText(m.name).width;
+    ctx.font = uiFont(13, 400);
+    const maxText = W - PAD*2 - 32 - nameW;
+    let t = String(m.text);
+    if (ctx.measureText(t).width > maxText){
+      while (t.length > 1 && ctx.measureText(t + '…').width > maxText) t = Array.from(t).slice(0,-1).join('');
+      t += '…';
+    }
+    const tw = nameW + 8 + ctx.measureText(t).width + 24;
+    ctx.fillStyle = UI.raised; roundRect(x, y-14, tw, 28, 14); ctx.fill();
+    txt(m.name, x+12, y, { s:13, w:500, c:normalizeNameColor(m.nameColor) });
+    txt(t, x+12+nameW+8, y, { s:13 });
+    ctx.restore();
   });
-  ctx.globalAlpha = 1;
-  ctx.restore();
-  if (chatInputEl && chatInputEl.style.display === 'block'){
-    // keep DOM input visible; nudge with canvas not needed
-  }
 }
 
 function drawWaitingScene(){
-  ctx.save();
-  ctx.fillStyle = 'rgba(7,9,22,0.9)';
-  ctx.fillRect(0,0,W,H);
-  ctx.textAlign = 'center';
-
+  screenBg();
   if (!net.connected){
-    ctx.font = 'bold 26px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#FFF7E0';
-    ctx.fillText(net.isHost ? 'Membuat Room...' : 'Bergabung...', W/2, H/2 - 40);
-
-    const dotCount = 1 + (Math.floor(performance.now() / 400) % 3);
-    const dots = '●'.repeat(dotCount);
-    ctx.font = 'bold 28px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = 'rgba(255,224,102,0.9)';
-    ctx.fillText(dots, W/2, H/2 + 10);
-
-    if (net.roomCode && net.isHost){
-      ctx.font = 'bold 13px Fredoka, system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = 'rgba(255,255,255,0.5)';
-      ctx.fillText('Kode sementara: ' + net.roomCode, W/2, H/2 + 60);
-    }
-
-    if (net.status){
-      ctx.font = 'bold 13px Fredoka, system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = 'rgba(255,180,180,0.9)';
-      ctx.fillText(net.status, W/2, H/2 + 95);
-    }
-
-    ctx.font = '12px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    ctx.fillText('Mencari peer di jaringan...', W/2, H/2 + 130);
-
-    ctx.restore();
-    drawBigBtn(WAIT_LEAVE, '← Batalkan', false);
+    screenTitle(net.isHost ? 'Membuat room' : 'Menghubungkan', net.isHost ? 'Menyiapkan jalur antar pemain' : 'Mencari room ' + net.roomCode);
+    drawCharacter(W/2, 300, 96, false, 1, 0, selectedSkin, null, { idle:true });
+    if (net.status) txt(net.status, W/2, 400, { s:13, c:UI.ink2, a:'center', max:W-PAD*2 });
+    drawBigBtn(WAIT_LEAVE, 'Batalkan', false);
     return;
   }
+  txt(net.isHost ? 'Room kamu' : 'Menunggu host', PAD, 56, { s:32, w:600 });
+  // Hanya tampil kalau room ini memang baru selesai race.
+  if (raceState.phase === 'ended') txt('Race selesai', W-PAD, 58, { s:13, c:UI.ink3, a:'right' });
 
-  ctx.font = 'bold 26px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = '#FFF7E0';
-  ctx.fillText(net.isHost ? '🏠 Room Kamu' : '⏳ Menunggu Host', W/2, 90);
+  surface({ x:PAD, y:92, w:W-PAD*2, h:72 }, 12, false);
+  const copied = performance.now() - copyFlashAt < 2000;
+  txt(copied ? 'Kode tersalin' : 'Kode room', PAD+16, 111, { s:13, c: copied ? UI.ok : UI.ink3 });
+  txt(net.roomCode, PAD+16, 139, { s:28, w:500, f:'Geist Mono', ls:2 });
+  icon(copied ? 'check' : 'copy', WAIT_COPY.x+22, WAIT_COPY.y+22, 20, copied ? UI.ok : (hot(WAIT_COPY) ? UI.ink : UI.ink2));
 
-  // Indicator: hanya tampil kalau room ini memang baru selesai race.
-  // Jangan muncul di room yang baru dibuat (phase masih 'idle').
-  if (raceState.phase === 'ended'){
-    ctx.font = 'bold 10px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = 'rgba(168,255,205,0.85)';
-    ctx.fillText('🔄 Race selesai — siap main lagi!', W/2, 110);
-  }
-
-  ctx.font = 'bold 13px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  ctx.fillText('Kode Room:', W/2, 130);
-
-  const codeY = 180;
-  ctx.fillStyle = 'rgba(255,224,102,0.15)';
-  roundRect(W/2-100, codeY-32, 200, 64, 16); ctx.fill();
-  ctx.strokeStyle = '#FFD02E'; ctx.lineWidth = 2;
-  roundRect(W/2-100, codeY-32, 200, 64, 16); ctx.stroke();
-  ctx.font = 'bold 40px Space Mono, monospace';
-  ctx.fillStyle = '#FFD02E';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(net.roomCode, W/2, codeY);
-  ctx.font = 'bold 11px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.textBaseline = 'alphabetic';
-  // REK 5: feedback "Tersalin!" 2 detik setelah salin (Impeccable).
-  if (performance.now() - copyFlashAt < 2000){
-    ctx.fillStyle = 'rgba(168,255,205,0.95)';
-    ctx.fillText('Tersalin!', W/2, codeY + 48);
-  } else {
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    ctx.fillText('Bagikan ke teman', W/2, codeY + 48);
-  }
-  // REK 5: tombol salin di samping kotak kode (ikon 2 persegi).
-  ctx.fillStyle = 'rgba(255,247,224,0.10)';
-  roundRect(WAIT_COPY.x, WAIT_COPY.y, WAIT_COPY.w, WAIT_COPY.h, 10); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,247,224,0.35)'; ctx.lineWidth = 1.4;
-  roundRect(WAIT_COPY.x, WAIT_COPY.y, WAIT_COPY.w, WAIT_COPY.h, 10); ctx.stroke();
-  ctx.lineWidth = 2; ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(255,210,46,0.6)';
-  ctx.strokeRect(WAIT_COPY.x+15, WAIT_COPY.y+11, 12, 14);
-  ctx.fillStyle = 'rgba(7,9,24,0.95)';
-  ctx.fillRect(WAIT_COPY.x+12, WAIT_COPY.y+15, 12, 14);
-  ctx.strokeStyle = '#FFF7E0';
-  ctx.strokeRect(WAIT_COPY.x+12, WAIT_COPY.y+15, 12, 14);
-
-  // Kartu karakter: satu-satunya tempat kustomisasi saat sudah di lobby.
   drawWaitingCharacterChip();
 
-  const listY = 286;
-  ctx.font = 'bold 14px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
   const players = Object.keys(net.players);
-  ctx.fillText('Pemain (' + players.length + '):', W/2-140, listY);
+  txt(players.length + ' pemain', PAD, 250, { w:500 });
+  txt(isTouch ? 'Chat' : 'Chat  T', W-PAD, 250, { w:500, a:'right', c: hot(WAIT_CHAT) ? UI.ink : UI.ink2 });
 
-  // REK 4: daftar scroll dalam jendela klip (286..556), tombol sticky di bawah.
-  const listTop = 294, listBot = 556, listRowH = 38;
-  waitScrollMax = Math.max(0, 30 + players.length*listRowH - (listBot - listTop));
+  const top = WAIT_LIST_TOP, view = WAIT_LIST_BOT - top;
+  waitScrollMax = Math.max(0, players.length*WAIT_ROW - view);
   waitScroll = clamp(waitScroll, 0, waitScrollMax);
   ctx.save();
-  ctx.beginPath(); ctx.rect(W/2-140, listTop-8, 280, (listBot-listTop)+16); ctx.clip();
+  ctx.beginPath(); ctx.rect(PAD, top-1, W-PAD*2, view+2); ctx.clip();
   players.forEach((pid, i) => {
-    const p = net.players[pid];
-    const y = listY + 30 + i*listRowH - waitScroll;
-    const isMe = pid === net.myId;
-    ctx.fillStyle = isMe ? 'rgba(255,224,102,0.12)' : 'rgba(255,255,255,0.06)';
-    roundRect(W/2-140, y-14, 280, 30, 8); ctx.fill();
-
-    // Avatar mini karakter, bukan titik warna lagi.
-    ctx.fillStyle = 'rgba(255,255,255,0.06)';
-    ctx.beginPath(); ctx.arc(W/2-120, y+1, 13, 0, 6.283); ctx.fill();
-    drawCharacterAvatar(W/2-120, y+1, 20, p.skin, { idle:true });
-
-    ctx.font = (isMe ? 'bold ' : '') + '13px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = nameColorOf(p);
-    ctx.textAlign = 'left';
-    const roomName = clipName(p.name || 'Pemain', NAME_MAX);
-    ctx.fillText(roomName, W/2-100, y+5);
-    if (isMe){
-      const nameW = ctx.measureText(roomName).width;
-      ctx.font = '11px Fredoka, system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = 'rgba(255,247,224,0.55)';
-      ctx.fillText(' (kamu)', W/2-100 + nameW, y+5);
-    }
-
-    ctx.font = 'bold 11px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.textAlign = 'right';
-    if (p.isHost){
-      ctx.fillStyle = '#a8ffcd';
-      ctx.fillText('👑 Host', W/2+136, y+5);
-    } else {
-      ctx.fillStyle = p.ready ? '#a8ffcd' : 'rgba(255,255,255,0.4)';
-      ctx.fillText(p.ready ? '✓ Siap' : '...', W/2+136, y+5);
-    }
+    const p = net.players[pid], y = top + i*WAIT_ROW - waitScroll, cy = y + WAIT_ROW/2;
+    hairline(y);
+    drawCharacterAvatar(PAD+14, cy, 24, p.skin, { idle:true });
+    const nw = txt(clipName(p.name || 'Pemain', NAME_MAX), PAD+40, cy, { w:500, c:nameColorOf(p) });
+    if (pid === net.myId) txt('kamu', PAD+40+nw+8, cy, { s:13, c:UI.ink3 });
+    txt(p.isHost ? 'Host' : (p.ready ? 'Siap' : 'Menunggu'), W-PAD, cy, { s:13, c:UI.ink2, a:'right' });
   });
   ctx.restore();
-  // REK 4: scrollbar tipis bila daftar meluap (Impeccable feedback).
   if (waitScrollMax > 0){
-    const sbX = W/2+146, sbTop = listTop-8, sbH = (listBot-listTop)+16;
-    const th = Math.max(24, sbH*sbH/(30 + players.length*listRowH));
-    const ty = sbTop + (waitScroll/waitScrollMax)*(sbH-th);
-    ctx.fillStyle = 'rgba(255,247,224,0.18)';
-    roundRect(sbX, sbTop, 4, sbH, 2); ctx.fill();
-    ctx.fillStyle = 'rgba(255,210,46,0.7)';
-    roundRect(sbX, ty, 4, th, 2); ctx.fill();
+    const th = Math.max(24, view*view/(players.length*WAIT_ROW));
+    ctx.fillStyle = UI.lineStrong;
+    roundRect(W-PAD+10, top + (waitScroll/waitScrollMax)*(view-th), 3, th, 1.5); ctx.fill();
   }
-
-  if (net.status){
-    ctx.font = 'bold 13px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#FF6B6B';
-    ctx.fillText(net.status, W/2, 540);
-  }
-  ctx.restore();
-
-  if (net.isHost){
-    drawBigBtn(WAIT_START, '▶ MULAI RACE', true);
-  } else {
-    ctx.save();
-    ctx.font = 'bold 15px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    ctx.fillText('Menunggu host memulai...', W/2, WAIT_START.y + 30);
-    ctx.restore();
-  }
-  drawBigBtn(WAIT_LEAVE, '← Keluar', false);
+  if (net.status) txt(net.status, PAD, 595, { s:13, c:UI.danger, max:W-PAD*2 });
+  drawBigBtn(WAIT_LEAVE, 'Keluar', false);
+  if (net.isHost) drawBigBtn(WAIT_START, 'Mulai race', true);
+  else drawDisabledBtn(WAIT_START, 'Host yang memulai');
 }
 
 function drawGameOverScene(){
-  // Latar bersih tanpa UI menu, supaya tombol menu tidak membayang di belakang.
-  camY = -5650;
-  drawBackground();
-  ctx.save();
-  ctx.fillStyle = 'rgba(7,9,22,0.9)';
-  ctx.fillRect(0,0,W,H);
-  ctx.textAlign = 'center';
-
-  ctx.font = 'bold 40px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  ctx.fillText('GAME OVER', W/2+2, 180);
-  ctx.fillStyle = '#FFF7E0';
-  ctx.fillText('GAME OVER', W/2, 178);
-
-  const cw = 280, ch = 170, cx = (W-cw)/2, cy = 200;
-  ctx.fillStyle = 'rgba(255,255,255,0.08)';
-  roundRect(cx,cy,cw,ch,20); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1.5;
-  roundRect(cx,cy,cw,ch,20); ctx.stroke();
-
-  ctx.font = 'bold 13px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  ctx.fillText('SKOR', W/2, cy+30);
-  ctx.font = 'bold 44px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = '#FFD02E';
-  ctx.fillText(score, W/2, cy+70);
-
-  ctx.font = 'bold 14px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  ctx.fillText('🏆 Terbaik: ' + best, W/2, cy+105);
-
-  drawJelly(W/2-55, cy+135, 0.7, 0, 0);
-  ctx.font = 'bold 15px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#FFF7E0';
-  ctx.fillText('+' + coinsTotal + ' koin', W/2-30, cy+136);
-
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 12px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(168,255,205,0.92)';
-  ctx.fillText('Total koin kamu: ' + totalCoins, W/2, cy+160);
-
-  ctx.restore();
-
-  drawBigBtn(GO_RETRY, '▶ Main Lagi', true);
-  drawBigBtn(GO_MENU, '⌂ Menu Utama', false);
+  screenBg();
+  const record = score > 0 && score >= best;
+  screenTitle(record ? 'Rekor baru' : 'Jatuh', skyReach(315 - maxReach));
+  txt(num(score), PAD, 212, { s:96, w:500 });
+  drawCharacter(W-PAD-44, 212, 84, false, 1, 0, selectedSkin, null, { idle:true });
+  const rows = [['Skor terbaik', num(best)], ['Jelly terkumpul', num(coinsTotal)], ['Total koin', num(totalCoins)]];
+  rows.forEach((r,i) => {
+    const y = 300 + i*48;
+    hairline(y);
+    txt(r[0], PAD, y+24, { c:UI.ink2 });
+    txt(r[1], W-PAD, y+24, { w:500, a:'right' });
+  });
+  hairline(300+144);
+  drawBigBtn(GO_RETRY, 'Main lagi', true);
+  drawBigBtn(GO_MENU, 'Menu', false);
 }
 
 function drawResultScene(){
   const ranking = raceState.finalRanking || [];
-  ctx.save();
-  ctx.fillStyle = 'rgba(7,9,22,0.92)';
-  ctx.fillRect(0,0,W,H);
-  ctx.textAlign = 'center';
-
+  screenBg();
   const myEntry = ranking.find(p => p.id === net.myId);
   const myRank = myEntry ? myEntry.rank : null;
-  const isWinner = myRank === 1;
+  screenTitle(myRank === 1 ? 'Kamu menang' : (myRank ? 'Peringkat ' + myRank + ' dari ' + ranking.length : 'Race selesai'),
+    skyReach(315 - maxReach));
 
-  ctx.font = 'bold 30px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = isWinner ? '#FFD02E' : '#FFF7E0';
-  ctx.fillText(
-    isWinner ? '🎉 KAMU MENANG!' : (myRank ? 'RANK #' + myRank : 'RACE SELESAI'),
-    W/2, 130
-  );
-
-  ctx.font = 'bold 13px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  ctx.fillText('Leaderboard Akhir', W/2, 170);
-
-  // Layout adaptif: room dengan 6+ pemain tidak boleh menabrak teks koin
-  // dan tombol di bawah. Tinggi baris mengecil sesuai jumlah pemain.
-  const rowH = Math.min(52, 280 / Math.max(1, ranking.length));
-  const nameFs = Math.max(11, Math.min(15, rowH * 0.34));
-  const rankFs = Math.max(13, Math.min(22, rowH * 0.48));
-  const bonusFs = Math.max(9, Math.min(11, rowH * 0.24));
-  const boxH = Math.max(12, Math.min(44, rowH - 4));
-  const dotR = Math.max(6, Math.min(12, rowH * 0.23));
-
+  // Tinggi baris mengecil sesuai jumlah pemain supaya tidak menabrak ringkasan.
+  const top = 124, rowH = Math.min(56, 372 / Math.max(1, ranking.length));
+  const fs = rowH < 30 ? 12 : 15, av = Math.max(14, Math.min(28, rowH*0.55));
   ranking.forEach((p, i) => {
-    const y = 210 + i*rowH;
-    const isMe = p.id === net.myId;
-    ctx.fillStyle = isMe ? 'rgba(255,224,102,0.18)' : 'rgba(255,255,255,0.06)';
-    roundRect(W/2-150, y-boxH/2, 300, boxH, 10); ctx.fill();
-    if (isMe){
-      ctx.strokeStyle = '#FFD02E'; ctx.lineWidth = 1.5;
-      roundRect(W/2-150, y-boxH/2, 300, boxH, 10); ctx.stroke();
-    }
-
-    ctx.textBaseline = 'middle';
-    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i+1);
-    ctx.font = 'bold ' + rankFs + 'px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#FFF7E0';
-    ctx.fillText(medal, W/2-140, y+1);
-
-    ctx.fillStyle = 'rgba(255,255,255,0.06)';
-    ctx.beginPath(); ctx.arc(W/2-100, y, dotR+2, 0, 6.283); ctx.fill();
-    drawCharacterAvatar(W/2-100, y, Math.max(14, Math.min(20, dotR*1.7)), p.skin, { idle:false });
-
-    const marker = isMe ? ' (kamu)' : '';
-    const markerFs = Math.max(9, nameFs - 4);
-    const fullName = clipName(p.name || 'Pemain', NAME_MAX);
-    ctx.font = markerFs + 'px Fredoka, system-ui, -apple-system, sans-serif';
-    const markerW = marker ? ctx.measureText(marker).width : 0;
-    ctx.font = 'bold ' + nameFs + 'px Fredoka, system-ui, -apple-system, sans-serif';
-    let nameText = fullName;
-    while (Array.from(nameText).length > 1
-        && ctx.measureText(nameText + '…').width + markerW > 132){
-      nameText = Array.from(nameText).slice(0, -1).join('');
-    }
-    if (nameText !== fullName) nameText += '…';
-    ctx.fillStyle = nameColorOf(p);
-    ctx.fillText(nameText, W/2-80, y+1);
-    if (marker){
-      const nameW = ctx.measureText(nameText).width;
-      ctx.font = markerFs + 'px Fredoka, system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = 'rgba(255,247,224,0.55)';
-      ctx.fillText(marker, W/2-80 + nameW, y+1);
-    }
-
-    ctx.textAlign = 'right';
-    ctx.font = 'bold ' + nameFs + 'px Fredoka, system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = p.alive ? '#a8ffcd' : 'rgba(255,255,255,0.5)';
-    ctx.fillText(p.alive ? String(p.score) : '💀', W/2+60, y+1);
-
-    if (p.bonus > 0){
-      ctx.font = 'bold ' + bonusFs + 'px Fredoka, system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = '#FFD02E';
-      ctx.fillText('+'+p.bonus, W/2+140, y+1);
-    }
+    const y = top + i*rowH, cy = y + rowH/2, isMe = p.id === net.myId;
+    if (isMe){ ctx.fillStyle = UI.surface; roundRect(PAD-12, y+1, W-PAD*2+24, rowH-2, 10); ctx.fill(); }
+    else hairline(y);
+    txt(String(i+1), PAD, cy, { s:fs, c: i === 0 ? UI.accent : UI.ink3, f:'Geist Mono' });
+    drawCharacterAvatar(PAD+38, cy, av, p.skin, { idle:false });
+    const nw = txt(clipName(p.name || 'Pemain', NAME_MAX), PAD+62, cy, { s:fs, w:500, c:nameColorOf(p), max:120 });
+    const note = [isMe ? 'kamu' : '', p.alive ? '' : 'jatuh'].filter(Boolean).join(', ');
+    if (note) txt(note, PAD+62+nw+8, cy, { s:12, c:UI.ink3 });
+    txt(num(p.score), W-PAD-48, cy, { s:fs, w:500, a:'right', c: p.alive ? UI.ink : UI.ink2 });
+    if (p.bonus > 0) txt('+' + p.bonus, W-PAD, cy, { s:13, a:'right', c:UI.accent });
   });
-  ctx.textBaseline = 'alphabetic';
 
-  const totalEarned = raceState.lastEarnedCoins + raceState.myBonus;
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 14px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(168,255,205,0.95)';
-  ctx.fillText('💰 + ' + totalEarned + ' koin  (Jelly: ' + raceState.lastEarnedCoins + ' + Bonus: ' + raceState.myBonus + ')', W/2, 490);
-  ctx.font = 'bold 12px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  ctx.fillText('Total koin: ' + totalCoins, W/2, 515);
-
-  // Tombol: Main Lagi (kembali ke lobby) & Keluar Room
-  // Main Lagi = primary (kuning), Keluar Room = danger (merah transparan)
-  drawBigBtn(RESULT_REPLAY, '▶ Main Lagi', true);
-  
-  // Custom draw untuk Keluar Room - warna merah danger
-  ctx.save();
-  const r = RESULT_LEAVE;
-  const g = ctx.createLinearGradient(r.x, r.y, r.x, r.y+r.h);
-  g.addColorStop(0, 'rgba(255,107,107,0.35)');
-  g.addColorStop(1, 'rgba(255,60,60,0.25)');
-  ctx.fillStyle = g;
-  roundRect(r.x, r.y, r.w, r.h, r.h/2); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,107,107,0.6)';
-  ctx.lineWidth = 1.6;
-  roundRect(r.x, r.y, r.w, r.h, r.h/2); ctx.stroke();
-  ctx.font = '600 17px Fredoka, system-ui, sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#FFB4B4';
-  ctx.fillText('🚪 Keluar Room', r.x+r.w/2, r.y+r.h/2+0.5);
-  ctx.restore();
-  
-  // Hint text
-  ctx.font = '11px Fredoka, system-ui, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.4)';
-  ctx.fillText('Main Lagi = tetap di room  |  Keluar Room = pindah ke menu', W/2, 675);
-
-  ctx.restore();
+  const earned = raceState.lastEarnedCoins + raceState.myBonus;
+  hairline(512);
+  txt('Koin didapat', PAD, 536, { c:UI.ink2 });
+  txt('+' + num(earned), W-PAD, 536, { w:500, a:'right' });
+  txt(num(raceState.lastEarnedCoins) + ' dari jelly, ' + num(raceState.myBonus) + ' bonus', PAD, 560, { s:13, c:UI.ink3 });
+  txt('Total ' + num(totalCoins), W-PAD, 560, { s:13, c:UI.ink3, a:'right' });
+  drawBigBtn(RESULT_REPLAY, 'Main lagi', true);
+  drawBigBtn(RESULT_LEAVE, 'Keluar room', false);
 }
 
 const SETTINGS_ITEMS = [
-  { id:'music', label:'🎵 Musik' },
-  { id:'sfx',   label:'🔊 Efek Suara' },
-  { id:'haptic',label:'📳 Getaran' },
-  { id:'trail', label:'✨ Trail Karakter' }
+  { id:'music', label:'Musik' },
+  { id:'sfx',   label:'Efek suara' },
+  { id:'haptic',label:'Getaran' },
+  { id:'trail', label:'Jejak karakter' }
 ];
-function settingsItemRect(i){
-  const w = 280, h = 44, gap = 12, startY = 240;
-  return { x: (W-w)/2, y: startY + i*(h+gap), w, h };
-}
+function settingsItemRect(i){ return { x: PAD-12, y: 120 + i*56, w: W-PAD*2+24, h: 56 }; }
 function drawToggleBtn(r, label, on){
-  ctx.save();
-  const g = ctx.createLinearGradient(r.x, r.y, r.x, r.y+r.h);
-  if (on){ g.addColorStop(0,'#7DF5A5'); g.addColorStop(1,'#0d7a3d'); }
-  else { g.addColorStop(0,'rgba(120,130,160,0.5)'); g.addColorStop(1,'rgba(20,24,48,0.85)'); }
-  ctx.fillStyle=g; roundRect(r.x,r.y,r.w,r.h,r.h/2); ctx.fill();
-  ctx.strokeStyle = on ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.4)';
-  ctx.lineWidth=1.6; roundRect(r.x,r.y,r.w,r.h,r.h/2); ctx.stroke();
-  ctx.font='bold 14px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.textAlign='left'; ctx.textBaseline='middle';
-  ctx.fillStyle='#FFF7E0';
-  ctx.fillText(label, r.x+16, r.y+r.h/2+0.5);
-  ctx.font='bold 13px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.textAlign='right';
-  ctx.fillStyle = on ? '#FFF7E0' : 'rgba(255,255,255,0.7)';
-  ctx.fillText(on ? 'ON' : 'OFF', r.x+r.w-16, r.y+r.h/2+0.5);
-  ctx.restore();
+  if (hot(r)){ ctx.fillStyle = UI.surface; roundRect(r.x, r.y+1, r.w, r.h-2, 10); ctx.fill(); }
+  hairline(r.y);
+  txt(label, PAD, r.y+r.h/2, { s:15 });
+  const x = W-PAD-44, y = r.y+r.h/2-13;
+  ctx.fillStyle = on ? UI.ink : UI.raised;
+  roundRect(x, y, 44, 26, 13); ctx.fill();
+  if (!on){ ctx.strokeStyle = UI.lineStrong; ctx.lineWidth = 1; roundRect(x+0.5, y+0.5, 43, 25, 12.5); ctx.stroke(); }
+  ctx.fillStyle = on ? UI.bg : UI.ink2;
+  ctx.beginPath(); ctx.arc(on ? x+31 : x+13, y+13, 9, 0, 6.283); ctx.fill();
 }
 function drawSettingsScene(){
-  drawMenuScene(0, true);
-  ctx.save();
-  ctx.fillStyle = 'rgba(7,9,22,0.88)';
-  ctx.fillRect(0,0,W,H);
-  ctx.textAlign='center';
-  ctx.font='bold 30px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle='rgba(0,0,0,0.4)';
-  ctx.fillText('PENGATURAN', W/2+2, 142);
-  ctx.fillStyle='#FFF7E0';
-  ctx.fillText('PENGATURAN', W/2, 140);
-  ctx.font='12px Fredoka, system-ui, -apple-system, sans-serif';
-  ctx.fillStyle='rgba(255,255,255,0.55)';
-  ctx.fillText('Ketuk untuk mengubah', W/2, 172);
-  ctx.restore();
-
-  SETTINGS_ITEMS.forEach((item, i) => {
-    drawToggleBtn(settingsItemRect(i), item.label, settings[item.id]);
-  });
-  drawBigBtn(SET_BACK, '← Kembali', false);
+  screenBg();
+  screenTitle('Pengaturan', 'Tersimpan di perangkat ini');
+  SETTINGS_ITEMS.forEach((item, i) => drawToggleBtn(settingsItemRect(i), item.label, settings[item.id]));
+  hairline(120 + SETTINGS_ITEMS.length*56);
+  drawBigBtn(SET_BACK, 'Kembali', false);
 }
 
 function hexToRgb(hex){
@@ -4095,171 +3463,63 @@ function rgba(hex, a){
 }
 function drawCoinIcon(cx, cy, r){
   ctx.save();
-  const g = ctx.createLinearGradient(cx, cy-r, cx, cy+r);
-  g.addColorStop(0, "#FFE27A"); g.addColorStop(0.55, "#FFD02E"); g.addColorStop(1, "#D98A08");
-  ctx.fillStyle = g;
+  ctx.fillStyle = UI.accent;
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.fill();
-  ctx.strokeStyle = "rgba(42,21,0,0.45)"; ctx.lineWidth = Math.max(1, r*0.16);
-  ctx.beginPath(); ctx.arc(cx, cy, r*0.60, 0, 6.283); ctx.stroke();
+  ctx.strokeStyle = 'rgba(42,21,0,0.45)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, r*0.58, 0, 6.283); ctx.stroke();
   ctx.restore();
 }
-function drawLockIcon(cx, cy, s, color){
-  ctx.save();
-  ctx.strokeStyle = color; ctx.fillStyle = color;
-  ctx.lineWidth = Math.max(1, s*0.14); ctx.lineCap = "round";
-  ctx.beginPath(); ctx.arc(cx, cy-s*0.12, s*0.34, Math.PI, 0); ctx.stroke();
-  roundRect(cx-s*0.46, cy-s*0.04, s*0.92, s*0.66, s*0.14); ctx.fill();
-  ctx.restore();
-}
+function drawLockIcon(cx, cy, s, color){ icon('lock', cx, cy, s, color); }
 
 function drawCharacterTeaserCard(i){
   const r = characterCardRect(i);
   ctx.save();
-  ctx.fillStyle = "rgba(255,247,224,0.025)";
-  roundRect(r.x, r.y, r.w, r.h, 14); ctx.fill();
-  ctx.setLineDash([5, 5]);
-  ctx.strokeStyle = "rgba(255,247,224,0.13)";
-  ctx.lineWidth = 1.2;
-  roundRect(r.x, r.y, r.w, r.h, 14); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = "600 22px Fredoka, system-ui, sans-serif";
-  ctx.fillStyle = "rgba(255,247,224,0.20)";
-  ctx.fillText("?", r.x+r.w/2, r.y+29);
-  ctx.font = "bold 9px Fredoka, system-ui, -apple-system, sans-serif";
-  ctx.fillStyle = "rgba(255,247,224,0.32)";
-  ctx.fillText("SEGERA", r.x+r.w/2, r.y+53);
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = UI.line; ctx.lineWidth = 1;
+  roundRect(r.x+0.5, r.y+0.5, r.w-1, r.h-1, 12); ctx.stroke();
   ctx.restore();
+  txt('Segera', r.x+r.w/2, r.y+r.h/2, { s:13, c:UI.ink3, a:'center' });
 }
 
 function drawCharacterCard(sk, i){
   const r = characterCardRect(i);
   const owned = unlockedSkins.includes(sk.id);
   const selected = selectedSkin === sk.id;
-  const canAfford = totalCoins >= sk.cost;
-  const g = ctx.createLinearGradient(r.x, r.y, r.x, r.y+r.h);
-  if (selected){ g.addColorStop(0,"rgba(255,240,160,0.28)"); g.addColorStop(1,"rgba(224,140,16,0.30)"); }
-  else if (owned){ g.addColorStop(0,"rgba(255,255,255,0.10)"); g.addColorStop(1,"rgba(255,255,255,0.045)"); }
-  else { g.addColorStop(0,"rgba(255,247,224,0.055)"); g.addColorStop(1,"rgba(7,9,24,0.20)"); }
-  ctx.fillStyle = g;
-  roundRect(r.x, r.y, r.w, r.h, 14); ctx.fill();
-  ctx.strokeStyle = selected ? "#FFD02E" : (owned ? "rgba(255,247,224,0.28)" : "rgba(255,247,224,0.12)");
-  ctx.lineWidth = selected ? 2 : 1.2;
-  roundRect(r.x, r.y, r.w, r.h, 14); ctx.stroke();
+  surface(r, 12, true);
+  if (selected){ ctx.strokeStyle = UI.accent; ctx.lineWidth = 1.5; roundRect(r.x+0.75, r.y+0.75, r.w-1.5, r.h-1.5, 12); ctx.stroke(); }
 
-  // Aura karakter terpilih agar perbedaan terbaca jelas.
   const now = performance.now();
-  const pulse = (skinUnlockAnim.id === sk.id && now < skinUnlockAnim.until)
-    ? 1 + 0.16 * Math.sin(((skinUnlockAnim.until - now) / 220) * Math.PI)
-    : 1;
-  const cx = r.x + r.w / 2;
-  const cy = r.y + 25;
-  if (selected || (skinUnlockAnim.id === sk.id && now < skinUnlockAnim.until)){
-    ctx.save();
-    const glowR = Math.max(28, r.w * 0.82);
-    const gl = ctx.createRadialGradient(cx, cy, 4, cx, cy, glowR);
-    gl.addColorStop(0, rgba(sk.accent || '#FFD02E', selected ? 0.42 : 0.38));
-    gl.addColorStop(0.6, rgba(sk.accent || '#FFD02E', 0.16));
-    gl.addColorStop(1, rgba(sk.accent || '#FFD02E', 0));
-    ctx.fillStyle = gl;
-    ctx.beginPath(); ctx.arc(cx, cy, glowR, 0, 6.283); ctx.fill();
-    ctx.restore();
-  }
-
-  // Avatar mini. Kalau belum terbuka, diredupkan supaya fokus ke harga.
-  const avSize = (selected ? 30 : 27) * pulse;
+  const unlocking = skinUnlockAnim.id === sk.id && now < skinUnlockAnim.until;
+  const pulse = unlocking ? 1 + 0.12 * Math.sin(((skinUnlockAnim.until - now) / 220) * Math.PI) : 1;
+  const cx = r.x + r.w/2;
   ctx.save();
-  if (!owned) ctx.globalAlpha = 0.52;
-  if (skinUnlockAnim.id === sk.id && now < skinUnlockAnim.until){
-    // Preview berputar sebentar saat baru dibeli.
-    const spin = ((skinUnlockAnim.until - now) / 220) * Math.PI * 2;
-    ctx.translate(cx, cy);
-    ctx.rotate(spin);
-    ctx.translate(-cx, -cy);
-  }
-  drawCharacterAvatar(cx, cy, avSize, sk.id, { idle:true, detail:false });
+  if (!owned) ctx.globalAlpha = 0.55;
+  drawCharacterAvatar(cx, r.y+30, 34*pulse, sk.id, { idle:true, detail:false });
   ctx.restore();
 
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = "bold 11.5px Fredoka, system-ui, -apple-system, sans-serif";
-  ctx.fillStyle = owned ? "#FFF7E0" : "rgba(255,247,224,0.62)";
-  ctx.fillText(sk.name, r.x+r.w/2, r.y+48);
-
-  ctx.font = "bold 9.5px Fredoka, system-ui, -apple-system, sans-serif";
-  if (selected){ ctx.fillStyle = "#FFD02E"; ctx.fillText("Dipakai", r.x+r.w/2, r.y+59); }
-  else if (owned){ ctx.fillStyle = "rgba(168,255,205,0.92)"; ctx.fillText("Pakai", r.x+r.w/2, r.y+59); }
-  else if (canAfford){ ctx.fillStyle = "#FFE27A"; ctx.fillText("Beli " + sk.cost, r.x+r.w/2, r.y+59); }
-  else { ctx.fillStyle = "rgba(255,160,160,0.82)"; ctx.fillText("Perlu " + sk.cost, r.x+r.w/2, r.y+59); }
-
-  if (selected){
-    ctx.fillStyle = "#FFD02E";
-    ctx.beginPath(); ctx.arc(r.x+r.w-11, r.y+9, 6.5, 0, 6.283); ctx.fill();
-    drawCheckIcon(r.x+r.w-11, r.y+9, 9, "#2A1500");
-  } else if (!owned){
-    drawLockIcon(r.x+r.w-12, r.y+9, 10, "rgba(255,247,224,0.38)");
+  txt(sk.name, cx, r.y+56, { s:12, w:500, a:'center', c: owned ? UI.ink : UI.ink2 });
+  if (selected) txt('Dipakai', cx, r.y+71, { s:11, a:'center', c:UI.accent });
+  else if (owned) txt('Pakai', cx, r.y+71, { s:11, a:'center', c:UI.ink2 });
+  else {
+    const can = totalCoins >= sk.cost;
+    const w = txt(num(sk.cost), cx+6, r.y+71, { s:11, a:'center', c: can ? UI.ink : UI.ink3 });
+    drawCoinIcon(cx+6-w/2-9, r.y+71, 4);
+    if (!can) icon('lock', r.x+r.w-14, r.y+14, 12, UI.ink3);
   }
 }
 
 function drawCharactersScene(){
-  drawMenuScene(0, true);
-  ctx.save();
-  ctx.fillStyle = "rgba(7,9,22,0.92)";
-  ctx.fillRect(0,0,W,H);
-  ctx.textAlign = "center";
-
-  // Judul
-  ctx.font = "bold 28px Fredoka, system-ui, -apple-system, sans-serif";
-  ctx.fillStyle = "rgba(0,0,0,0.4)";
-  ctx.fillText("KARAKTER", W/2+2, 58);
-  ctx.fillStyle = "#FFF7E0";
-  ctx.fillText("KARAKTER", W/2, 56);
-  ctx.font = "11px Fredoka, system-ui, -apple-system, sans-serif";
-  ctx.fillStyle = "rgba(255,247,224,0.62)";
-  ctx.fillText("Pilih rupa Blobby-mu", W/2, 78);
-
-  // Koin
-  const coinLabel = String(totalCoins);
-  ctx.font = "bold 12px Fredoka, system-ui, -apple-system, sans-serif";
-  const coinW = ctx.measureText(coinLabel).width;
-  const pillW = 36 + coinW;
-  ctx.fillStyle = "rgba(255,208,46,0.10)";
-  roundRect(W/2-pillW/2, 92, pillW, 25, 12.5); ctx.fill();
-  ctx.strokeStyle = "rgba(255,208,46,0.30)"; ctx.lineWidth = 1;
-  roundRect(W/2-pillW/2, 92, pillW, 25, 12.5); ctx.stroke();
-  drawCoinIcon(W/2-pillW/2+15, 104.5, 6);
-  ctx.textAlign = "left"; ctx.textBaseline = "middle";
-  ctx.fillStyle = "#FFE27A";
-  ctx.fillText(coinLabel, W/2-pillW/2+25, 105);
-
-  // Panggung preview karakter terpilih.
+  screenBg();
+  txt('Karakter', PAD, 56, { s:32, w:600 });
+  const w = txt(num(totalCoins), W-PAD, 58, { s:15, w:500, a:'right' });
+  drawCoinIcon(W-PAD-w-14, 58, 6);
   const sel = getSkin(selectedSkin);
-  const glow = ctx.createRadialGradient(W/2, 166, 8, W/2, 166, 68);
-  glow.addColorStop(0, rgba(sel.accent, 0.28));
-  glow.addColorStop(0.65, rgba(sel.accent, 0.08));
-  glow.addColorStop(1, rgba(sel.accent, 0));
-  ctx.fillStyle = glow;
-  ctx.beginPath(); ctx.arc(W/2, 166, 68, 0, 6.283); ctx.fill();
-  ctx.fillStyle = "rgba(0,0,0,0.34)";
-  ctx.beginPath(); ctx.ellipse(W/2, 204, 30, 6, 0, 0, 6.283); ctx.fill();
-  drawCharacter(W/2, 166, 66, false, 1, 0, selectedSkin, null, { idle:true });
-  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-  ctx.font = "bold 17px Fredoka, system-ui, -apple-system, sans-serif";
-  ctx.fillStyle = "#FFF7E0";
-  ctx.fillText(sel.name, W/2, 218);
-  ctx.font = "10px Fredoka, system-ui, -apple-system, sans-serif";
-  ctx.fillStyle = "rgba(255,247,224,0.55)";
-  ctx.fillText(sel.tagline, W/2, 232);
-
-  // Grid 3 x 4. Slot ke-12 adalah teaser fase 2.
+  drawCharacter(PAD+44, 142, 84, false, 1, 0, selectedSkin, null, { idle:true });
+  txt(sel.name, PAD+108, 130, { s:20, w:600, ls:-0.4 });
+  txt(sel.tagline, PAD+108, 156, { s:13, c:UI.ink2, max:W-PAD*2-108 });
   CHARACTERS.forEach((sk, i) => drawCharacterCard(sk, i));
   drawCharacterTeaserCard(CHARACTERS.length);
-
-  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-  ctx.font = "9.5px Fredoka, system-ui, -apple-system, sans-serif";
-  ctx.fillStyle = "rgba(255,247,224,0.58)";
-  ctx.fillText("Kumpulkan jelly saat race untuk membuka karakter baru.", W/2, 568);
-  ctx.restore();
-  drawBigBtn(CHAR_BACK_R, "← Kembali", false);
+  txt('Jelly yang kamu ambil saat main jadi koin', PAD, 594, { s:12, c:UI.ink3 });
+  drawBigBtn(CHAR_BACK_R, 'Kembali', false);
 }
 
 function characterFXEntries(){
@@ -4289,10 +3549,11 @@ function characterFXEntries(){
 }
 
 function render(dt){
+  hotCursor = false;
   ctx.save();
   if (shake > 0) ctx.translate(rand(-shake,shake)*0.5, rand(-shake,shake)*0.5);
 
-  if (state === 'menu'){ drawMenuScene(dt); if (dailyPanelOpen) drawDailyPanel(); }
+  if (state === 'menu'){ if (dailyPanelOpen) drawDailyPanel(); else drawMenuScene(dt); }
   else if (state === 'profile') drawProfileScene();
   else if (state === 'mpMenu') drawMPMenuScene();
   else if (state === 'join') drawJoinScene();
@@ -4306,7 +3567,7 @@ function render(dt){
     if (window.BlobbyCharacterFX && settings.trail && !(paused && net.mode === 'solo')){
       BlobbyCharacterFX.update(dt, characterFXEntries());
     }
-    drawBackground(dt);
+    drawBackground(paused && net.mode === 'solo' ? 0 : dt);
     drawPlatforms();
     if (window.BlobbyCharacterFX && settings.trail) BlobbyCharacterFX.draw(ctx, camY);
     drawCoins();
@@ -4317,12 +3578,7 @@ function render(dt){
       if (net.mode !== 'solo'){
         const _sc = spectatorCountFor(net.myId);
         if (_sc > 0){
-          ctx.save();
-          ctx.font = 'bold 11px Fredoka, system-ui, -apple-system, sans-serif';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillStyle = '#67e8f9'; ctx.shadowColor='rgba(103,232,249,.6)'; ctx.shadowBlur=6;
-          ctx.fillText('👁 ' + _sc, player.x, player.y - camY - 52);
-          ctx.shadowBlur=0; ctx.restore();
+          drawWatchers(_sc, player.x, player.y - camY - 52);
         }
       }
     }
@@ -4336,30 +3592,19 @@ if (raceState.phase === 'playing' && raceState.localDead && net.mode !== 'solo' 
     if (net.mode !== 'solo' && (state === 'race' && raceState.spectating)){ drawChatBubbles(); }
     if (net.mode !== 'solo' && raceState.localDead && raceState.phase !== 'ended'){
       ctx.save();
-      ctx.fillStyle = 'rgba(7,9,22,0.42)';
-      ctx.fillRect(0,0,W,H);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const _specTargets = aliveSpectateTargets();
       const _specTarget = raceState.spectateTarget ? net.players[raceState.spectateTarget] : null;
       if (raceState.spectating && _specTarget && _specTargets.length){
         const _specIdx = Math.max(0, _specTargets.indexOf(raceState.spectateTarget)) + 1;
-        ctx.font = 'bold 20px Fredoka, system-ui, -apple-system, sans-serif';
-        ctx.fillStyle = '#67e8f9';
-        ctx.fillText('👁  SPECTATING: ' + clipName(_specTarget.name || 'Pemain', 14) + ' (' + _specIdx + '/' + _specTargets.length + ')', W/2, BTN_Y - 64);
-        ctx.font = 'bold 13px Fredoka, system-ui, -apple-system, sans-serif';
-        ctx.fillStyle = 'rgba(255,255,255,0.82)';
-        ctx.fillText('Skor ' + Math.floor(_specTarget.score || 0) + '   •   ← → ganti pemain', W/2, BTN_Y - 40);
+        ctx.fillStyle = UI.hud; roundRect(W/2-112, BTN_Y-132, 224, 56, 14); ctx.fill();
+        txt('Menonton ' + clipName(_specTarget.name || 'Pemain', NAME_MAX), W/2, BTN_Y-114, { s:15, w:500, a:'center' });
+        txt('Skor ' + num(_specTarget.score) + (_specTargets.length > 1 ? ', pemain ' + _specIdx + ' dari ' + _specTargets.length : ''), W/2, BTN_Y-93, { s:13, c:UI.ink2, a:'center' });
       } else {
-        ctx.font = 'bold 34px Fredoka, system-ui, -apple-system, sans-serif';
-        ctx.fillStyle = '#FF6B6B';
-        ctx.fillText('KAMU JATUH!', W/2, H/2 - 30);
-        ctx.font = 'bold 16px Fredoka, system-ui, -apple-system, sans-serif';
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
-        ctx.fillText('Skor: ' + score, W/2, H/2 + 10);
-        ctx.font = 'bold 14px Fredoka, system-ui, -apple-system, sans-serif';
-        ctx.fillStyle = 'rgba(255,255,255,0.75)';
-        ctx.fillText(_specTargets.length ? 'Mengalihkan ke pemain lain...' : 'Menunggu hasil race...', W/2, H/2 + 38);
+        ctx.fillStyle = UI.hud; roundRect(W/2-120, H/2-52, 240, 88, 16); ctx.fill();
+        txt('Kamu jatuh', W/2, H/2-24, { s:24, w:600, a:'center' });
+        txt('Skor ' + num(score) + ', menunggu hasil race', W/2, H/2+8, { s:13, c:UI.ink2, a:'center' });
       }
       ctx.restore();
     }
@@ -4367,16 +3612,9 @@ if (raceState.phase === 'playing' && raceState.localDead && net.mode !== 'solo' 
     // Guest menunggu paket hasil dari host (atau fallback 4 detik).
     if (net.mode !== 'solo' && raceState.phase === 'ended'){
       ctx.save();
-      ctx.fillStyle = 'rgba(7,9,22,0.62)';
+      ctx.fillStyle = 'rgba(10,10,11,0.72)';
       ctx.fillRect(0,0,W,H);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = 'bold 22px Fredoka, system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = '#FFD02E';
-      ctx.fillText('Menghitung hasil race...', W/2, H/2 - 10);
-      ctx.font = 'bold 20px Fredoka, system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      ctx.fillText('●'.repeat(1 + (Math.floor(performance.now()/400)%3)), W/2, H/2 + 30);
+      txt('Menghitung hasil', W/2, H/2, { s:24, w:600, a:'center' });
       ctx.restore();
     }
   }
@@ -4386,6 +3624,8 @@ if (raceState.phase === 'playing' && raceState.localDead && net.mode !== 'solo' 
     ctx.fillRect(-40,-40,W+80,H+80);
   }
   if (tutorialOpen) drawTutorialOverlay();
+  const cur = hotCursor ? 'pointer' : 'default';
+  if (canvas.style.cursor !== cur) canvas.style.cursor = cur;
   ctx.restore();
 }
 
@@ -4660,7 +3900,7 @@ function hostStartRace(){
   // mengakhiri race (hanya 1 pemain alive) dan host dapat bonus gratis.
   const remoteCount = Object.keys(net.players).length - 1;
   if (remoteCount < 1){
-    net.status = '👥 Butuh minimal 2 pemain untuk mulai race';
+    net.status = 'Butuh minimal 2 pemain';
     return;
   }
   // Pastikan semua pemain di daftar benar-benar masih terhubung. Tanpa ini,
@@ -4671,7 +3911,7 @@ function hostStartRace(){
     if (net.room && typeof net.room.getPeers === 'function'){
       peerCount = Object.keys(net.room.getPeers()).length;
       if (peerCount < remoteCount){
-        net.status = '👥 Tunggu semua pemain terhubung dulu';
+        net.status = 'Tunggu semua pemain terhubung';
         return;
       }
     }
@@ -4833,7 +4073,7 @@ canvas.addEventListener('pointerdown', function(e){
     if (pointInRect(lx,ly,JOIN_JOIN)){
       const code = (roomInput.value || '').trim().toUpperCase();
       if (code.length === 6){ sfxToggle(); joinRoomNet(code); }
-      else { net.status = 'Kode harus 6 huruf'; }
+      else { net.status = 'Kode harus 6 karakter'; }
       return;
     }
     if (pointInRect(lx,ly,JOIN_BACK)){ sfxToggle(); roomInput.blur(); setScene('mpMenu'); return; }
@@ -4845,13 +4085,14 @@ canvas.addEventListener('pointerdown', function(e){
     if (net.connected && pointInRect(lx,ly,WAIT_CHAR)){
       sfxToggle(); returnState='waiting'; setScene('characters'); return;
     }
+    if (net.connected && pointInRect(lx,ly,WAIT_CHAT)){ sfxToggle(); setTimeout(openChatInput, 0); return; }
     if (net.isHost && net.connected && pointInRect(lx,ly,WAIT_START)){
       sfxToggle(); hostStartRace();
       return;
     }
     if (pointInRect(lx,ly,WAIT_LEAVE)){ sfxToggle(); netCleanup(); setScene('mpMenu'); return; }
     // REK 4: mulai drag-scroll bila sentuh area daftar pemain.
-    if (waitScrollMax > 0 && ly > 280 && ly < 562){ waitDragY = ly; waitDragId = e.pointerId; }
+    if (waitScrollMax > 0 && ly > WAIT_LIST_TOP && ly < WAIT_LIST_BOT){ waitDragY = ly; waitDragId = e.pointerId; }
     return;
   }
   if (state === 'result'){
@@ -5008,7 +4249,7 @@ roomInput.addEventListener('keydown', e => {
     e.preventDefault();
     const code = (roomInput.value||'').trim().toUpperCase();
     if (code.length === 6){ joinRoomNet(code); }
-    else { net.status = 'Kode harus 6 huruf'; }
+    else { net.status = 'Kode harus 6 karakter'; }
   }
 });
 
@@ -5027,7 +4268,8 @@ nameInput.addEventListener('keydown', e => {
 });
 
 const toastEl = document.createElement('div');
-toastEl.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:999px;background:rgba(7,9,24,.95);border:1.5px solid rgba(255,210,46,.8);color:#fff7e0;font:600 14px Fredoka,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:60;display:none;pointer-events:none;';
+toastEl.setAttribute('role', 'status');
+toastEl.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:999px;background:#1D1D20;border:1px solid rgba(237,237,240,.26);color:#EDEDF0;font:500 14px Geist,system-ui,sans-serif;white-space:nowrap;z-index:60;display:none;pointer-events:none;';
 document.body.appendChild(toastEl);
 let toastTimer = null;
 function showToast(text){
@@ -5042,8 +4284,9 @@ chatInputEl = document.createElement('input');
 chatInputEl.id = 'chatInput';
 chatInputEl.type = 'text';
 chatInputEl.maxLength = 80;
-chatInputEl.placeholder = 'Ketik pesan...';
-chatInputEl.style.cssText = 'position:fixed;left:14px;bottom:14px;width:min(34vw,320px);padding:8px 12px;border-radius:999px;border:1.5px solid rgba(103,232,249,.7);background:rgba(7,9,24,.92);color:#eef2ff;font:14px Fredoka,system-ui,sans-serif;z-index:40;display:none;outline:none;box-shadow:0 8px 30px rgba(0,0,0,.45)';
+chatInputEl.placeholder = 'Tulis pesan';
+chatInputEl.setAttribute('aria-label', 'Pesan chat');
+chatInputEl.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(calc(100vw - 32px),336px);box-sizing:border-box;padding:12px 16px;border-radius:12px;border:1px solid rgba(237,237,240,.26);background:#141416;color:#EDEDF0;font:16px Geist,system-ui,sans-serif;z-index:40;display:none;outline:none';
 chatInputEl.addEventListener('keydown', function(e){
   e.stopPropagation();
   if (e.key === 'Enter'){

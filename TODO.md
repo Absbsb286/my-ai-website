@@ -25,6 +25,8 @@
 - [x] Daily Challenge: target 1.500, +75 koin per hari, tanggal lokal.
 - [x] Trystero + MQTT disimpan di `public/vendor`; `appId` naik ke v2 karena peta tidak cocok dengan versi lama.
 - [x] CI diperbaiki (`.github/workflows/ci.yml`).
+- [x] Tampilan semua layar dirombak (rujukan struktur: vercel.com), chat bisa dibuka lewat tombol di HP.
+- [x] Logika latar: langit di-reset tiap run, planet datang dari atas, satelit hanya di orbit Bumi, langit berhenti saat pause.
 - [ ] Batasi izin akun EMQX di dashboard: kredensial dari `/api/config` bisa dibaca siapa pun.
 
 ## Update 24 Okt 2026

@@ -52,6 +52,13 @@ project ini. Baca file ini SEBELUM melakukan task apapun.
 - Mata karakter mengikuti platform pendaratan terdekat (lokal + remote).
 - Powered mode tetap memakai armor Iron Man.
 
+## Sistem UI (canvas)
+- Token warna di `UI`, teks lewat `txt()`, tombol lewat `drawBigBtn()`, ikon lewat `icon()`. Jangan tulis warna/font langsung di scene.
+- Font: Geist (UI), Geist Mono (kode & angka kecil), Fredoka hanya untuk nama "Blobby" dan teks MEGA.
+- Satu tombol utama (putih) per layar; kuning `UI.accent` hanya untuk pilihan aktif dan jelly/koin.
+- Margin kiri/kanan 32 (`PAD`); aksi utama di baris y=612. Tidak ada emoji atau huruf kapital semua.
+- Latar mengikuti ketinggian: benda langit datang dari atas dan tertinggal ke bawah, rentangnya di `SKY_EVENT_DEFS`, nama lapisan di `SKY_LAYERS`.
+
 ## Konvensi Kode
 - Tailwind CSS untuk styling
 - File .tsx untuk React, vanilla JS untuk game
